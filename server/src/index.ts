@@ -1,0 +1,43 @@
+import "dotenv/config";
+import "express-async-errors";
+import express, { type NextFunction, type Request, type Response } from "express";
+import cors from "cors";
+import helmet from "helmet";
+import fs from "node:fs";
+import authRoutes from "./routes/auth";
+import skillRoutes from "./routes/skills";
+import categoryRoutes from "./routes/categories";
+import projectRoutes from "./routes/projects";
+import reviewRoutes from "./routes/reviews";
+import uploadRoutes, { uploadDir } from "./routes/upload";
+
+for (const key of ["JWT_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD"]) {
+  if (!process.env[key]) {
+    console.error(`Missing ${key}. Copy server/.env.example to server/.env and fill it in.`);
+    process.exit(1);
+  }
+}
+
+fs.mkdirSync(uploadDir, { recursive: true });
+
+const app = express();
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
+app.use(express.json({ limit: "100kb" }));
+app.use("/uploads", express.static(uploadDir));
+
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
+app.use("/api/auth", authRoutes);
+app.use("/api/skills", skillRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/upload", uploadRoutes);
+
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong on the server" });
+});
+
+const port = Number(process.env.PORT ?? 4000);
+app.listen(port, () => console.log(`API running on http://localhost:${port}`));

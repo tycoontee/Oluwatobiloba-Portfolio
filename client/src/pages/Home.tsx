@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../api";
+import { config } from "../config";
+import type { Skill } from "../types";
+import SkillTree from "../components/SkillTree";
+import SkillPanel from "../components/SkillPanel";
+import Timeline from "../components/Timeline";
+
+export default function Home() {
+  const [skills, setSkills] = useState<Skill[] | null>(null);
+  const [categories, setCategories] = useState<string[] | null>(null);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState<number | null>(null);
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadPortfolio = () => {
+      setError("");
+      Promise.all([api.get<Skill[]>("/skills"), api.get<{ name: string }[]>("/categories")])
+        .then(([nextSkills, nextCategories]) => {
+          if (!active) return;
+          setSkills(nextSkills);
+          setCategories(nextCategories.map((category) => category.name));
+        })
+        .catch((e: Error) => {
+          if (active) setError(e.message);
+        });
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") loadPortfolio();
+    };
+
+    loadPortfolio();
+    window.addEventListener("focus", loadPortfolio);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", loadPortfolio);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, []);
+
+  function select(id: number) {
+    setSelected(id);
+    // On small screens the panel sits below the map, so bring it into view.
+    if (window.innerWidth < 1000) setTimeout(() => asideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
+
+  const learning = skills?.filter((s) => s.isLearning) ?? [];
+
+  return (
+    <div className="page">
+      <section className="home-hero">
+        <div className="home-hero-copy">
+          <p className="eyebrow"><span className="eyebrow-dot" /> IT SUPPORT · CRM · AI AUTOMATION · CUSTOMER EXPERIENCE</p>
+          <h1>{config.headline}</h1>
+          <p className="hero-description">{config.intro}</p>
+          <div className="hero-actions">
+            <a className="btn" href="#skills">Explore my skills <span aria-hidden="true">↓</span></a>
+            <Link className="btn btn-ghost" to="/projects">See my projects <span aria-hidden="true">↗</span></Link>
+          </div>
+          <a className="hero-email" href={`mailto:${config.email}`}>{config.email} <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div className="hero-art" aria-label={`${config.name}, portfolio introduction`}>
+          <div className="hero-art-grid" />
+          <div className="hero-orbit orbit-outer" />
+          <div className="hero-orbit orbit-inner" />
+          <div className="hero-glow" />
+          <div className="hero-monogram">
+            {config.profileImage ? <img src={config.profileImage} alt={`${config.name} portrait`} /> : config.initials}
+          </div>
+          <div className="floating-card floating-card-top">
+            <span className="sparkle" aria-hidden="true">✳</span>
+            <span>Ideas into<br /><strong>experiences</strong></span>
+          </div>
+          <div className="floating-card floating-card-bottom">
+            <span className="status-dot" />
+            <span>Always learning<br /><strong>Always building</strong></span>
+          </div>
+          <span className="hero-art-label">DESIGN · DEVELOP · GROW</span>
+        </div>
+
+        <div className="hero-scroll" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
+      </section>
+
+      {error && <p className="error page-message">{error}. Is the server running?</p>}
+      {!skills && !error && <p className="muted page-message">Loading your skill atlas…</p>}
+
+      {skills && categories && (
+        <div className="stats-strip" aria-label="Portfolio overview">
+          <div><strong>{String(skills.length).padStart(2, "0")}</strong><span>skills explored</span></div>
+          <span className="stats-divider" />
+          <div><strong>{String(categories.length).padStart(2, "0")}</strong><span>areas of practice</span></div>
+          <span className="stats-divider" />
+          <div><strong>{String(learning.length).padStart(2, "0")}</strong><span>currently learning</span></div>
+        </div>
+      )}
+
+      {skills && categories && (
+        <section className="section skills-section" id="skills">
+          <div className="section-heading">
+            <p className="eyebrow">MY LIVING SKILL ATLAS</p>
+            <h2>Every skill has a story.</h2>
+            <p className="muted">Explore what I know, what I’m learning, and the work that puts each skill into practice.</p>
+          </div>
+          <div className="hero skill-hero">
+            <div className="skill-map-wrap">
+              <SkillTree skills={skills} categories={categories} selectedId={selected} onSelect={select} />
+              <p className="map-hint"><span className="hint-dot" /> Select a skill to explore its journey</p>
+            </div>
+
+            <aside ref={asideRef} className="aside" aria-live="polite">
+              {selected ? (
+                <SkillPanel skillId={selected} onClose={() => setSelected(null)} />
+              ) : (
+                <div className="skill-intro stack">
+                  <span className="skill-count">{String(skills.length).padStart(2, "0")} <span>skills &amp; tools</span></span>
+                  <p className="lead">A growing toolkit, shaped by curiosity and real projects.</p>
+                  {learning.length > 0 && (
+                    <div>
+                      <h3 className="small-h">On my learning list</h3>
+                      <div className="chips">
+                        {learning.map((s) => (
+                          <button key={s.id} className="chip learning" onClick={() => select(s.id)}>
+                            {s.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <p className="muted skill-hint">Circle size represents my self-assessed level. A glowing ring means I’m currently learning it.</p>
+                </div>
+              )}
+            </aside>
+          </div>
+        </section>
+      )}
+
+      {skills && skills.length > 0 && (
+        <section className="section timeline-section">
+          <div className="timeline-intro">
+            <div>
+              <p className="eyebrow">STILL BECOMING</p>
+              <h2>A little progress, every day.</h2>
+            </div>
+            <p className="muted">A timeline of the skills I’ve added to my toolkit. Click any one to see the full story.</p>
+          </div>
+          <Timeline skills={skills} onSelect={select} />
+          <Link className="text-link" to="/projects">See these skills in my projects <span aria-hidden="true">↗</span></Link>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite for easy local development.
+// To use PostgreSQL later: change provider to "postgresql" and DATABASE_URL to your connection string.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Skill {
+  id          Int            @id @default(autoincrement())
+  name        String
+  category    String
+  level       Int            @default(3) // 1 to 5
+  icon        String? // an emoji or short text shown inside the node
+  description String?
+  learningStory String?
+  learnedAt   DateTime       @default(now())
+  isLearning  Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  projects    ProjectSkill[]
+  milestones  SkillMilestone[]
+  reviews     Review[]
+}
+
+model SkillMilestone {
+  id         Int      @id @default(autoincrement())
+  skillId    Int
+  title      String
+  detail     String?
+  achievedAt DateTime
+  createdAt  DateTime @default(now())
+  skill      Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId, achievedAt])
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String
+  imageUrl    String?
+  liveUrl     String?
+  repoUrl     String?
+  createdAt   DateTime       @default(now())
+  skills      ProjectSkill[]
+  reviews     Review[]
+}
+
+model ProjectSkill {
+  projectId Int
+  skillId   Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  skillId   Int?
+  projectId Int?
+  name      String
+  rating    Int // 1 to 5
+  comment   String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  skill     Skill?   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
