@@ -342,9 +342,14 @@ select {
 .category-list { margin-top: .75rem; }
 .category-note { margin-top: .2rem; font-size: .82rem; }
 .category-list button:disabled { opacity: .45; cursor: not-allowed; }
+.visibility-status { display: inline-block; margin-left: .5rem; padding: .08rem .5rem; border-radius: 999px; background: #e7f4ec; color: #28714e; font-size: .72rem; font-weight: 600; }
+.visibility-status.is-hidden { background: #f0eef2; color: var(--muted); }
 .skill-logo-preview { display: flex; align-items: center; gap: 1rem; }
 .skill-logo-preview-circle { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
 .skill-logo-preview-circle img { width: 67.5%; height: 67.5%; object-fit: contain; }
+.experience-forms, .experience-lists { display: grid; align-content: start; gap: 1.5rem; }
+.experience-form { padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.experience-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 
 .about-page { padding-top: clamp(2rem, 5vw, 4.5rem); }
 .about-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .75fr); align-items: center; gap: clamp(2rem, 8vw, 7rem); padding: clamp(1rem, 4vw, 3rem) 0 clamp(4rem, 9vw, 7rem); }
@@ -383,6 +388,48 @@ select {
 .about-cta .eyebrow { color: #c1b9ff; }
 .about-cta .btn { flex: 0 0 auto; }
 
+.company-tree { position: relative; }
+.company-tree-root { position: relative; display: flex; width: fit-content; align-items: center; gap: .75rem; margin: 0 auto 2.6rem; padding: .75rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: 0 12px 35px rgba(31,34,58,.06); }
+.company-tree-root::after { position: absolute; bottom: -2.65rem; left: 50%; height: 2.6rem; border-left: 1px solid var(--line); content: ""; }
+.company-tree-avatar { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; overflow: hidden; border-radius: 50%; background: var(--deep); color: #fff; font: 700 .8rem var(--font-display); }
+.company-tree-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.company-tree-root > span:last-child { display: grid; gap: .1rem; }
+.company-tree-root small, .industry-node small { color: var(--muted); font-size: .58rem; font-weight: 700; letter-spacing: .13em; }
+.company-tree-root strong { font: 600 .9rem var(--font-body); }
+.company-industry-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.1rem; margin: 0; padding: 1.5rem 0 0; list-style: none; }
+.company-industry-grid::before { position: absolute; top: 0; left: 50%; height: 1.5rem; border-left: 1px solid var(--line); content: ""; }
+.company-industry { position: relative; min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 12px 35px rgba(31,34,58,.04); }
+.company-industry::before { position: absolute; top: -1.5rem; left: 50%; height: 1.5rem; border-left: 1px solid var(--line); content: ""; }
+.industry-node { display: flex; align-items: center; gap: .65rem; padding: .75rem; border-radius: 11px; background: #eeedf5; }
+.industry-node-mark { color: var(--leaf); font-size: 1.15rem; }
+.industry-node > span:nth-child(2) { display: grid; min-width: 0; gap: .1rem; }
+.industry-node strong { overflow-wrap: anywhere; font: 600 .92rem var(--font-body); }
+.industry-count { display: grid; min-width: 1.7rem; height: 1.7rem; place-items: center; margin-left: auto; border-radius: 50%; background: var(--surface); color: var(--muted); font-size: .7rem; }
+.company-branch { display: grid; gap: .75rem; margin: .85rem 0 0 .45rem; padding: 0 0 0 .8rem; border-left: 1px solid var(--line); list-style: none; }
+.company-node { position: relative; }
+.company-node::before { position: absolute; top: 1.2rem; left: -.8rem; width: .8rem; border-top: 1px solid var(--line); content: ""; }
+.company-card { padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.company-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.company-card h4 { font-size: .95rem; overflow-wrap: anywhere; }
+.company-brand { display: flex; min-width: 0; align-items: center; gap: .6rem; }
+.company-logo { display: grid; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.company-logo img { width: 100%; height: 100%; padding: .2rem; object-fit: contain; }
+.company-logo-preview { display: flex; align-items: center; gap: 1rem; }
+.company-logo-preview img { width: 3.5rem; height: 3.5rem; padding: .25rem; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.company-current { flex: 0 0 auto; padding: .12rem .45rem; border-radius: 999px; background: #e7f4ec; color: #28714e; font-size: .63rem; font-weight: 700; }
+.company-current.is-past { background: #f0eef2; color: var(--muted); }
+.company-role { margin-top: .3rem; color: var(--deep); font-size: .82rem; font-weight: 600; }
+.company-period { margin-top: .3rem; color: var(--muted); font-size: .72rem; }
+.company-description { margin-top: .6rem; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.company-link { display: inline-flex; gap: .3rem; margin-top: .7rem; font-size: .78rem; font-weight: 600; text-decoration: none; }
+.company-empty { margin: .9rem .25rem .1rem; color: var(--muted); font-size: .8rem; }
+.company-tree-empty { max-width: 560px; margin: auto; text-align: center; }
+.resume-admin { max-width: 680px; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.resume-admin h2 { margin: .4rem 0 .65rem; }
+.about-cv { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: clamp(3rem, 7vw, 6rem); padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.about-cv h2 { margin: .55rem 0 .65rem; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+.about-cv .btn { flex: 0 0 auto; }
+
 @media (max-width: 800px) {
   .home-hero { grid-template-columns: 1fr; min-height: 0; padding: clamp(1.6rem, 6vw, 3rem); }
   .home-hero h1 { max-width: 12ch; font-size: clamp(3.2rem, 11vw, 5.5rem); }
@@ -404,6 +451,11 @@ select {
   .strength-card { min-height: 0; }
   .strength-card h3 { margin-top: 1rem; }
   .about-cta { align-items: flex-start; flex-direction: column; }
+  .company-industry-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 1.2rem; }
+  .company-industry-grid::before { left: 1.25rem; height: 1.2rem; }
+  .company-industry::before { top: -1.2rem; left: 1.25rem; height: 1.2rem; }
+  .experience-dates { grid-template-columns: minmax(0, 1fr); }
+  .about-cv { align-items: flex-start; flex-direction: column; }
 }
 @media (min-width: 800px) {
   .project:not(:has(.project-visual img)) { grid-template-columns: minmax(270px, .85fr) minmax(0, 1.15fr); }

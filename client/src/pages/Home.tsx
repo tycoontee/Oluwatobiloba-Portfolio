@@ -6,10 +6,14 @@ import type { Skill } from "../types";
 import SkillTree from "../components/SkillTree";
 import SkillPanel from "../components/SkillPanel";
 import Timeline from "../components/Timeline";
+import CompanyTree from "../components/CompanyTree";
+import type { Company, Industry } from "../types";
 
 export default function Home() {
   const [skills, setSkills] = useState<Skill[] | null>(null);
   const [categories, setCategories] = useState<string[] | null>(null);
+  const [industries, setIndustries] = useState<Industry[] | null>(null);
+  const [companies, setCompanies] = useState<Company[] | null>(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
   const asideRef = useRef<HTMLElement>(null);
@@ -18,11 +22,19 @@ export default function Home() {
     let active = true;
     const loadPortfolio = () => {
       setError("");
-      Promise.all([api.get<Skill[]>("/skills"), api.get<{ name: string }[]>("/categories")])
-        .then(([nextSkills, nextCategories]) => {
+      Promise.all([
+        api.get<Skill[]>("/skills"),
+        api.get<{ name: string }[]>("/categories"),
+        api.get<Industry[]>("/industries"),
+        api.get<Company[]>("/companies"),
+      ])
+        .then(([nextSkills, nextCategories, nextIndustries, nextCompanies]) => {
           if (!active) return;
           setSkills(nextSkills);
           setCategories(nextCategories.map((category) => category.name));
+          setIndustries(nextIndustries);
+          setCompanies(nextCompanies);
+          setSelected((current) => current !== null && nextSkills.some((skill) => skill.id === current) ? current : null);
         })
         .catch((e: Error) => {
           if (active) setError(e.message);
@@ -54,7 +66,7 @@ export default function Home() {
     <div className="page">
       <section className="home-hero">
         <div className="home-hero-copy">
-          <p className="eyebrow"><span className="eyebrow-dot" /> IT SUPPORT · CRM · AI AUTOMATION · CUSTOMER EXPERIENCE</p>
+          <p className="eyebrow"><span className="eyebrow-dot" /> HR TECH · IT SUPPORT · CRM · AI AUTOMATION · CUSTOMER EXPERIENCE</p>
           <h1>{config.headline}</h1>
           <p className="hero-description">{config.intro}</p>
           <div className="hero-actions">
@@ -150,6 +162,17 @@ export default function Home() {
           </div>
           <Timeline skills={skills} onSelect={select} />
           <Link className="text-link" to="/projects">See these skills in my projects <span aria-hidden="true">↗</span></Link>
+        </section>
+      )}
+
+      {industries && companies && (
+        <section className="section company-tree-section">
+          <div className="section-heading">
+            <p className="eyebrow">MY EXPERIENCE</p>
+            <h2>Industries and companies I’ve worked with.</h2>
+            <p className="muted">A growing map of the teams and industries behind my work.</p>
+          </div>
+          <CompanyTree industries={industries} companies={companies} />
         </section>
       )}
     </div>

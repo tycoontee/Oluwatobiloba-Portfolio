@@ -2,20 +2,33 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db";
 import { requireAdmin } from "../middleware/auth";
-import { firstError, toId } from "../utils";
+import { firstError, isNotFound, toId } from "../utils";
 
 const router = Router();
 const categorySchema = z.object({
   name: z.string().trim().min(1, "Category name is required").max(40),
 });
+const visibilitySchema = z.object({ isVisible: z.boolean() });
 
-router.get("/", async (_req, res) => {
+async function listCategories(includeHidden: boolean) {
   const [categories, skills] = await Promise.all([
-    prisma.category.findMany({ orderBy: { name: "asc" } }),
-    prisma.skill.groupBy({ by: ["category"], _count: { _all: true } }),
+    prisma.category.findMany({ where: includeHidden ? {} : { isVisible: true }, orderBy: { name: "asc" } }),
+    prisma.skill.groupBy({
+      by: ["category"],
+      where: includeHidden ? {} : { isVisible: true },
+      _count: { _all: true },
+    }),
   ]);
   const counts = new Map(skills.map(({ category, _count }) => [category, _count._all]));
-  res.json(categories.map(({ id, name }) => ({ id, name, skillCount: counts.get(name) ?? 0 })));
+  return categories.map(({ id, name, isVisible }) => ({ id, name, isVisible, skillCount: counts.get(name) ?? 0 }));
+}
+
+router.get("/", async (_req, res) => {
+  res.json(await listCategories(false));
+});
+
+router.get("/admin", requireAdmin, async (_req, res) => {
+  res.json(await listCategories(true));
 });
 
 router.post("/", requireAdmin, async (req, res) => {
@@ -29,6 +42,21 @@ router.post("/", requireAdmin, async (req, res) => {
     if ((error as { code?: string }).code === "P2002") {
       return res.status(409).json({ error: "That category already exists" });
     }
+    throw error;
+  }
+});
+
+router.patch("/:id/visibility", requireAdmin, async (req, res) => {
+  const id = toId(req.params.id);
+  const parsed = visibilitySchema.safeParse(req.body);
+  if (!id) return res.status(400).json({ error: "Invalid id" });
+  if (!parsed.success) return res.status(400).json({ error: firstError(parsed.error) });
+
+  try {
+    const category = await prisma.category.update({ where: { id }, data: parsed.data });
+    res.json({ id: category.id, isVisible: category.isVisible });
+  } catch (error) {
+    if (isNotFound(error)) return res.status(404).json({ error: "Category not found" });
     throw error;
   }
 });

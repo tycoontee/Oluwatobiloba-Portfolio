@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../db";
 import { requireAdmin } from "../middleware/auth";
 import { firstError, isNotFound, toId } from "../utils";
+import { publicSkillFilter } from "../visibility";
 
 const router = Router();
 
@@ -16,15 +17,27 @@ const projectSchema = z.object({
 });
 
 const include = { skills: { include: { skill: { select: { id: true, name: true, icon: true } } } } };
+const publicInclude = async () => ({
+  skills: {
+    where: { skill: await publicSkillFilter() },
+    include: { skill: { select: { id: true, name: true, icon: true } } },
+  },
+});
 
 const flatten = <T extends { skills: { skill: unknown }[] }>(p: T) => ({ ...p, skills: p.skills.map((s) => s.skill) });
 
-router.get("/", async (_req, res) => {
+router.get("/admin", requireAdmin, async (_req, res) => {
   const projects = await prisma.project.findMany({ orderBy: { createdAt: "desc" }, include });
   res.json(projects.map(flatten));
 });
 
-// Public: one project with its approved reviews
+router.get("/", async (_req, res) => {
+  const projectInclude = await publicInclude();
+  const projects = await prisma.project.findMany({ orderBy: { createdAt: "desc" }, include: projectInclude });
+  res.json(projects.map(flatten));
+});
+
+// Public: one project with visible skills and approved reviews
 router.get("/:id", async (req, res) => {
   const id = toId(req.params.id);
   if (!id) return res.status(400).json({ error: "Invalid id" });
@@ -32,7 +45,7 @@ router.get("/:id", async (req, res) => {
   const project = await prisma.project.findUnique({
     where: { id },
     include: {
-      ...include,
+      ...await publicInclude(),
       reviews: {
         where: { approved: true },
         orderBy: { createdAt: "desc" },

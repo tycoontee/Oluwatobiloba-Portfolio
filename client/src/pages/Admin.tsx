@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api, formatDate, getToken, setToken } from "../api";
-import type { Category, Project, Review, Skill, SkillDetail, SkillMilestone } from "../types";
+import type { Category, Company, Industry, Project, ResumeFile, Review, Skill, SkillDetail, SkillMilestone } from "../types";
 import Stars from "../components/Stars";
 
 export default function Admin() {
@@ -65,7 +65,7 @@ function Login({ onDone }: { onDone: () => void }) {
 }
 
 /* ---------- Dashboard ---------- */
-type Tab = "skills" | "projects" | "reviews" | "categories";
+type Tab = "skills" | "projects" | "reviews" | "categories" | "experience" | "cv";
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("skills");
@@ -78,9 +78,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </button>
       </div>
       <div className="tabs" role="tablist">
-        {(["skills", "projects", "reviews", "categories"] as Tab[]).map((t) => (
+        {(["skills", "projects", "reviews", "categories", "experience", "cv"] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-            {t === "skills" ? "Skills and tools" : t === "projects" ? "Projects" : t === "reviews" ? "Reviews" : "Categories"}
+            {t === "skills" ? "Skills and tools" : t === "projects" ? "Projects" : t === "reviews" ? "Reviews" : t === "categories" ? "Categories" : t === "experience" ? "Company tree" : "CV"}
           </button>
         ))}
       </div>
@@ -88,6 +88,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "projects" && <ProjectsTab />}
       {tab === "reviews" && <ReviewsTab />}
       {tab === "categories" && <CategoriesTab />}
+      {tab === "experience" && <ExperienceTab />}
+      {tab === "cv" && <ResumeTab />}
     </div>
   );
 }
@@ -126,8 +128,8 @@ function SkillsTab() {
   const [msg, setMsg] = useState("");
   const [uploadingIcon, setUploadingIcon] = useState(false);
 
-  const load = () => api.get<Skill[]>("/skills").then(setSkills);
-  const loadCategories = () => api.get<Category[]>("/categories").then(setCategories);
+  const load = () => api.get<Skill[]>("/skills/admin").then(setSkills);
+  const loadCategories = () => api.get<Category[]>("/categories/admin").then(setCategories);
   useEffect(() => {
     load().catch((err: Error) => setMsg(err.message));
     loadCategories().catch((err: Error) => setMsg(err.message));
@@ -179,7 +181,7 @@ function SkillsTab() {
   async function edit(s: Skill) {
     setMsg("");
     try {
-      const detail = await api.get<SkillDetail>(`/skills/${s.id}`);
+      const detail = await api.get<SkillDetail>(`/skills/admin/${s.id}`);
       setEditId(s.id);
       setForm({
         name: detail.name,
@@ -208,6 +210,22 @@ function SkillsTab() {
     await load();
   }
 
+  async function toggleVisibility(s: Skill) {
+    setMsg("");
+    try {
+      await api.patch(`/skills/${s.id}/visibility`, { isVisible: !s.isVisible });
+      const categoryHidden = categories.some((category) => category.name === s.category && !category.isVisible);
+      setMsg(s.isVisible
+        ? `${s.name} hidden from the public portfolio`
+        : categoryHidden
+          ? `${s.name} is enabled, but remains hidden while ${s.category} is hidden`
+          : `${s.name} shown on the public portfolio`);
+      await load();
+    } catch (err) {
+      setMsg((err as Error).message);
+    }
+  }
+
   function updateMilestone(index: number, patch: Partial<SkillMilestone>) {
     setForm((current) => ({
       ...current,
@@ -228,7 +246,7 @@ function SkillsTab() {
           <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required>
             <option value="">Choose a category</option>
             {categories.map((category) => (
-              <option key={category.id} value={category.name}>{category.name}</option>
+              <option key={category.id} value={category.name}>{category.name}{category.isVisible ? "" : " (hidden)"}</option>
             ))}
           </select>
           {categories.length === 0 && <span className="muted">Create a category in the Categories tab first.</span>}
@@ -356,22 +374,31 @@ function SkillsTab() {
       </form>
 
       <ul className="admin-list">
-        {skills.map((s) => (
-          <li key={s.id}>
-            <div>
-              <strong>{s.name}</strong> <span className="muted">{s.category}, level {s.level}</span>
-              {s.isLearning && <span className="badge">Learning now</span>}
-            </div>
-            <div className="row">
-              <button className="link-btn" onClick={() => edit(s)}>
-                Edit
-              </button>
-              <button className="link-btn danger" onClick={() => remove(s)}>
-                Delete
-              </button>
-            </div>
-          </li>
-        ))}
+        {skills.map((s) => {
+          const categoryHidden = categories.some((category) => category.name === s.category && !category.isVisible);
+          const publicVisible = s.isVisible && !categoryHidden;
+          const status = s.isVisible ? (categoryHidden ? "Hidden by category" : "Visible") : "Hidden";
+          return (
+            <li key={s.id}>
+              <div>
+                <strong>{s.name}</strong> <span className="muted">{s.category}, level {s.level}</span>
+                {s.isLearning && <span className="badge">Learning now</span>}
+                <span className={`visibility-status${publicVisible ? "" : " is-hidden"}`}>{status}</span>
+              </div>
+              <div className="row">
+                <button className="link-btn" onClick={() => toggleVisibility(s)}>
+                  {s.isVisible ? "Hide" : "Show"}
+                </button>
+                <button className="link-btn" onClick={() => edit(s)}>
+                  Edit
+                </button>
+                <button className="link-btn danger" onClick={() => remove(s)}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -383,7 +410,7 @@ function CategoriesTab() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
 
-  const load = () => api.get<Category[]>("/categories").then(setCategories);
+  const load = () => api.get<Category[]>("/categories/admin").then(setCategories);
   useEffect(() => {
     load().catch((err: Error) => setMessage(err.message));
   }, []);
@@ -416,11 +443,22 @@ function CategoriesTab() {
     }
   }
 
+  async function toggleVisibility(category: Category) {
+    setMessage("");
+    try {
+      await api.patch(`/categories/${category.id}/visibility`, { isVisible: !category.isVisible });
+      setMessage(`${category.name} ${category.isVisible ? "hidden from" : "shown on"} the public portfolio`);
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
   return (
     <div className="admin-grid category-admin">
       <form onSubmit={add} className="stack">
         <h2>Manage categories</h2>
-        <p className="muted">Create categories for your skills and tools. Removing a category also deletes its skills, their reviews and milestones, and skill links from projects.</p>
+        <p className="muted">Create categories for your skills and tools. Hiding a category also hides its skills from the public portfolio. Removing it deletes its skills, their reviews and milestones, and skill links from projects.</p>
         <label>
           New category
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required placeholder="e.g. Cloud & DevOps" />
@@ -440,17 +478,382 @@ function CategoriesTab() {
                 <div>
                   <strong>{category.name}</strong>
                   <span className="muted"> · {category.skillCount} {category.skillCount === 1 ? "skill" : "skills"}</span>
+                  <span className={`visibility-status${category.isVisible ? "" : " is-hidden"}`}>{category.isVisible ? "Visible" : "Hidden"}</span>
+                  {!category.isVisible && <p className="muted category-note">This category and its skills are hidden from the public portfolio.</p>}
                   {category.skillCount > 0 && <p className="muted category-note">Removing this category deletes these skills and their skill-specific data.</p>}
                 </div>
-                <button className="link-btn danger" onClick={() => remove(category)}>
-                  Remove
-                </button>
+                <div className="row">
+                  <button className="link-btn" onClick={() => toggleVisibility(category)}>
+                    {category.isVisible ? "Hide" : "Show"}
+                  </button>
+                  <button className="link-btn danger" onClick={() => remove(category)}>
+                    Remove
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
     </div>
+  );
+}
+
+/* ---------- Company tree ---------- */
+interface CompanyForm {
+  name: string;
+  industryId: number | "";
+  role: string;
+  description: string;
+  websiteUrl: string;
+  logoUrl: string;
+  startedAt: string;
+  endedAt: string;
+  isCurrent: boolean;
+}
+
+const emptyCompany = (): CompanyForm => ({
+  name: "",
+  industryId: "",
+  role: "",
+  description: "",
+  websiteUrl: "",
+  logoUrl: "",
+  startedAt: "",
+  endedAt: "",
+  isCurrent: false,
+});
+
+function ExperienceTab() {
+  const [industries, setIndustries] = useState<Industry[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [industryName, setIndustryName] = useState("");
+  const [editIndustryId, setEditIndustryId] = useState<number | null>(null);
+  const [companyForm, setCompanyForm] = useState<CompanyForm>(emptyCompany);
+  const [editCompanyId, setEditCompanyId] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
+  async function load() {
+    const [nextIndustries, nextCompanies] = await Promise.all([
+      api.get<Industry[]>("/industries/admin"),
+      api.get<Company[]>("/companies/admin"),
+    ]);
+    setIndustries(nextIndustries);
+    setCompanies(nextCompanies);
+  }
+
+  useEffect(() => {
+    load().catch((err: Error) => setMessage(err.message));
+  }, []);
+
+  async function saveIndustry(e: FormEvent) {
+    e.preventDefault();
+    setMessage("");
+    try {
+      if (editIndustryId) await api.put(`/industries/${editIndustryId}`, { name: industryName });
+      else await api.post("/industries", { name: industryName });
+      setIndustryName("");
+      setEditIndustryId(null);
+      setMessage(editIndustryId ? "Industry updated" : "Industry added");
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
+  async function removeIndustry(industry: Industry) {
+    if (industry.companyCount > 0) return;
+    if (!confirm(`Delete the ${industry.name} industry?`)) return;
+    setMessage("");
+    try {
+      await api.del(`/industries/${industry.id}`);
+      setMessage("Industry deleted");
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
+  async function saveCompany(e: FormEvent) {
+    e.preventDefault();
+    setMessage("");
+    const body = {
+      ...companyForm,
+      industryId: Number(companyForm.industryId),
+      role: companyForm.role.trim() || null,
+      description: companyForm.description.trim() || null,
+      websiteUrl: companyForm.websiteUrl.trim() || null,
+      logoUrl: companyForm.logoUrl.trim() || null,
+      startedAt: companyForm.startedAt ? new Date(companyForm.startedAt).toISOString() : null,
+      endedAt: companyForm.endedAt ? new Date(companyForm.endedAt).toISOString() : null,
+    };
+    try {
+      if (editCompanyId) await api.put(`/companies/${editCompanyId}`, body);
+      else await api.post("/companies", body);
+      setCompanyForm(emptyCompany());
+      setEditCompanyId(null);
+      setMessage(editCompanyId ? "Company updated" : "Company added");
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
+  async function uploadCompanyLogo(file: File | undefined) {
+    if (!file) return;
+    const data = new FormData();
+    data.append("image", file);
+    setUploadingLogo(true);
+    setMessage("");
+    try {
+      const { url } = await api.post<{ url: string }>("/upload", data);
+      setCompanyForm((current) => ({ ...current, logoUrl: url }));
+      setMessage("Company logo uploaded. Save the company to apply it.");
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
+
+  function editCompany(company: Company) {
+    setEditCompanyId(company.id);
+    setCompanyForm({
+      name: company.name,
+      industryId: company.industryId,
+      role: company.role ?? "",
+      description: company.description ?? "",
+      websiteUrl: company.websiteUrl ?? "",
+      logoUrl: company.logoUrl ?? "",
+      startedAt: company.startedAt?.slice(0, 10) ?? "",
+      endedAt: company.endedAt?.slice(0, 10) ?? "",
+      isCurrent: company.isCurrent,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function removeCompany(company: Company) {
+    if (!confirm(`Delete ${company.name} from your company tree?`)) return;
+    setMessage("");
+    try {
+      await api.del(`/companies/${company.id}`);
+      setMessage("Company deleted");
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
+  return (
+    <div className="admin-grid experience-admin">
+      <div className="experience-forms">
+        <form onSubmit={saveIndustry} className="stack experience-form">
+          <h2>{editIndustryId ? "Edit industry" : "Add an industry"}</h2>
+          <label>
+            Industry name
+            <input value={industryName} onChange={(e) => setIndustryName(e.target.value)} maxLength={60} required placeholder="e.g. Information Technology" />
+          </label>
+          <div className="row">
+            <button className="btn">{editIndustryId ? "Save industry" : "Add industry"}</button>
+            {editIndustryId && (
+              <button type="button" className="link-btn" onClick={() => { setEditIndustryId(null); setIndustryName(""); }}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+
+        <form onSubmit={saveCompany} className="stack experience-form">
+          <h2>{editCompanyId ? "Edit company" : "Add a company"}</h2>
+          <label>
+            Company name
+            <input value={companyForm.name} onChange={(e) => setCompanyForm({ ...companyForm, name: e.target.value })} maxLength={100} required />
+          </label>
+          <label>
+            Industry
+            <select value={companyForm.industryId} onChange={(e) => setCompanyForm({ ...companyForm, industryId: e.target.value ? Number(e.target.value) : "" })} required>
+              <option value="">Choose an industry</option>
+              {industries.map((industry) => <option key={industry.id} value={industry.id}>{industry.name}</option>)}
+            </select>
+          </label>
+          <label>
+            Role or relationship <span className="muted">(optional)</span>
+            <input value={companyForm.role} onChange={(e) => setCompanyForm({ ...companyForm, role: e.target.value })} maxLength={100} placeholder="e.g. IT Support Specialist" />
+          </label>
+          <label>
+            Website <span className="muted">(optional)</span>
+            <input type="url" value={companyForm.websiteUrl} onChange={(e) => setCompanyForm({ ...companyForm, websiteUrl: e.target.value })} placeholder="https://" />
+          </label>
+          <label>
+            Company logo <span className="muted">(JPG, PNG, WebP or GIF, up to 3 MB)</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              disabled={uploadingLogo}
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                void uploadCompanyLogo(file);
+              }}
+            />
+          </label>
+          {companyForm.logoUrl && (
+            <div className="company-logo-preview">
+              <img src={companyForm.logoUrl} alt="Company logo preview" />
+              <button type="button" className="link-btn danger" onClick={() => setCompanyForm({ ...companyForm, logoUrl: "" })}>
+                Remove logo
+              </button>
+            </div>
+          )}
+          <div className="experience-dates">
+            <label>
+              Start date <span className="muted">(optional)</span>
+              <input type="date" value={companyForm.startedAt} onChange={(e) => setCompanyForm({ ...companyForm, startedAt: e.target.value })} />
+            </label>
+            {!companyForm.isCurrent && (
+              <label>
+                End date <span className="muted">(optional)</span>
+                <input type="date" min={companyForm.startedAt || undefined} value={companyForm.endedAt} onChange={(e) => setCompanyForm({ ...companyForm, endedAt: e.target.value })} />
+              </label>
+            )}
+          </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={companyForm.isCurrent}
+              onChange={(e) => setCompanyForm({ ...companyForm, isCurrent: e.target.checked, endedAt: e.target.checked ? "" : companyForm.endedAt })}
+            />
+            I currently work with this company
+          </label>
+          <label>
+            Notes <span className="muted">(optional)</span>
+            <textarea rows={3} value={companyForm.description} onChange={(e) => setCompanyForm({ ...companyForm, description: e.target.value })} maxLength={600} />
+          </label>
+          {industries.length === 0 && <p className="muted">Add an industry before adding a company.</p>}
+          <div className="row">
+            <button className="btn" disabled={industries.length === 0 || uploadingLogo}>{editCompanyId ? "Save company" : "Add company"}</button>
+            {editCompanyId && (
+              <button type="button" className="link-btn" onClick={() => { setEditCompanyId(null); setCompanyForm(emptyCompany()); }}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+        {message && <p role="status">{message}</p>}
+      </div>
+
+      <div className="experience-lists">
+        <section>
+          <h2>Industries</h2>
+          {industries.length === 0 && <p className="muted">No industries yet.</p>}
+          <ul className="admin-list">
+            {industries.map((industry) => (
+              <li key={industry.id}>
+                <div><strong>{industry.name}</strong><span className="muted"> · {industry.companyCount} {industry.companyCount === 1 ? "company" : "companies"}</span></div>
+                <div className="row">
+                  <button className="link-btn" onClick={() => { setEditIndustryId(industry.id); setIndustryName(industry.name); }}>Edit</button>
+                  <button className="link-btn danger" disabled={industry.companyCount > 0} title={industry.companyCount ? "Delete or move its companies first" : undefined} onClick={() => removeIndustry(industry)}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2>Companies</h2>
+          {companies.length === 0 && <p className="muted">No companies yet.</p>}
+          <ul className="admin-list">
+            {companies.map((company) => (
+              <li key={company.id}>
+                <div>
+                  <strong>{company.name}</strong>
+                  <span className="muted"> · {company.industry.name}{company.role ? ` · ${company.role}` : ""}</span>
+                  <span className={`company-current${company.isCurrent ? "" : " is-past"}`}>{company.isCurrent ? "Current" : "Past"}</span>
+                </div>
+                <div className="row">
+                  <button className="link-btn" onClick={() => editCompany(company)}>Edit</button>
+                  <button className="link-btn danger" onClick={() => removeCompany(company)}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- CV ---------- */
+function ResumeTab() {
+  const [resume, setResume] = useState<ResumeFile | null>(null);
+  const [message, setMessage] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  async function load() {
+    setResume(await api.get<ResumeFile>("/resume"));
+  }
+
+  useEffect(() => {
+    load().catch((err: Error) => setMessage(err.message));
+  }, []);
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    const data = new FormData();
+    data.append("resume", file);
+    setUploading(true);
+    setMessage("");
+    try {
+      setResume(await api.post<ResumeFile>("/resume", data));
+      setMessage("CV uploaded and ready to download from the About page.");
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function remove() {
+    if (!confirm("Remove the current CV from the About page?")) return;
+    setMessage("");
+    try {
+      await api.del("/resume");
+      setResume({ available: false, url: null });
+      setMessage("CV removed");
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
+  return (
+    <section className="resume-admin stack">
+      <div>
+        <p className="eyebrow">ABOUT PAGE</p>
+        <h2>Manage your CV</h2>
+        <p className="muted">Upload a PDF CV up to 10 MB. Uploading a new file replaces the current one.</p>
+      </div>
+      {resume?.available && resume.url && (
+        <div className="row">
+          <a className="text-link" href={resume.url} target="_blank" rel="noreferrer">Open current CV <span aria-hidden="true">↗</span></a>
+          <button type="button" className="link-btn danger" onClick={remove}>Remove CV</button>
+        </div>
+      )}
+      <label>
+        {resume?.available ? "Upload a replacement PDF" : "Upload a PDF CV"}
+        <input
+          type="file"
+          accept="application/pdf,.pdf"
+          disabled={uploading}
+          onChange={(e) => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = "";
+            void upload(file);
+          }}
+        />
+      </label>
+      {uploading && <p className="muted">Uploading CV…</p>}
+      {message && <p role="status">{message}</p>}
+    </section>
   );
 }
 
@@ -464,10 +867,10 @@ function ProjectsTab() {
   const [editId, setEditId] = useState<number | null>(null);
   const [msg, setMsg] = useState("");
 
-  const load = () => api.get<Project[]>("/projects").then(setProjects);
+  const load = () => api.get<Project[]>("/projects/admin").then(setProjects);
   useEffect(() => {
     load();
-    api.get<Skill[]>("/skills").then(setSkills);
+    api.get<Skill[]>("/skills/admin").then(setSkills);
   }, []);
 
   async function upload(file: File | undefined) {
@@ -545,7 +948,7 @@ function ProjectsTab() {
             {skills.map((s) => (
               <label key={s.id} className={`chip pick${form.skillIds.includes(s.id) ? " on" : ""}`}>
                 <input type="checkbox" checked={form.skillIds.includes(s.id)} onChange={() => toggle(s.id)} />
-                {s.name}
+                {s.name}{s.isVisible ? "" : " (hidden)"}
               </label>
             ))}
           </div>

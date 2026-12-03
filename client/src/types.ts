@@ -3,6 +3,7 @@ export interface Skill {
   name: string;
   category: string;
   level: number;
+  isVisible: boolean;
   icon?: string | null;
   description?: string | null;
   learningStory?: string | null;
@@ -15,7 +16,33 @@ export interface Skill {
 export interface Category {
   id: number;
   name: string;
+  isVisible: boolean;
   skillCount: number;
+}
+
+export interface Industry {
+  id: number;
+  name: string;
+  companyCount: number;
+}
+
+export interface Company {
+  id: number;
+  name: string;
+  role?: string | null;
+  description?: string | null;
+  websiteUrl?: string | null;
+  logoUrl?: string | null;
+  startedAt?: string | null;
+  endedAt?: string | null;
+  isCurrent: boolean;
+  industryId: number;
+  industry: { id: number; name: string };
+}
+
+export interface ResumeFile {
+  available: boolean;
+  url: string | null;
 }
 
 export interface SkillMilestone {

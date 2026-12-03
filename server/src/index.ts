@@ -7,6 +7,9 @@ import fs from "node:fs";
 import authRoutes from "./routes/auth";
 import skillRoutes from "./routes/skills";
 import categoryRoutes from "./routes/categories";
+import industryRoutes from "./routes/industries";
+import companyRoutes from "./routes/companies";
+import resumeRoutes from "./routes/resume";
 import projectRoutes from "./routes/projects";
 import reviewRoutes from "./routes/reviews";
 import uploadRoutes, { uploadDir } from "./routes/upload";
@@ -30,6 +33,9 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/skills", skillRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/industries", industryRoutes);
+app.use("/api/companies", companyRoutes);
+app.use("/api/resume", resumeRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/upload", uploadRoutes);
@@ -39,5 +45,14 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Something went wrong on the server" });
 });
 
-const port = Number(process.env.PORT ?? 4000);
-app.listen(port, () => console.log(`API running on http://localhost:${port}`));
+// Export Express app for Vercel
+export default app;
+
+// Start local server only during local development
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT ?? 4000);
+
+  app.listen(port, () => {
+    console.log(`API running on http://localhost:${port}`);
+  });
+}

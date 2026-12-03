@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../db";
 import { requireAdmin } from "../middleware/auth";
 import { firstError, isNotFound, toId } from "../utils";
+import { publicSkillFilter } from "../visibility";
 
 const router = Router();
 const submitLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, message: { error: "Too many reviews from this connection. Try again later" } });
@@ -27,7 +28,9 @@ router.post("/", submitLimiter, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: firstError(parsed.error) });
 
   const { skillId, projectId } = parsed.data;
-  if (skillId && !(await prisma.skill.findUnique({ where: { id: skillId } }))) return res.status(404).json({ error: "Skill not found" });
+  if (skillId && !(await prisma.skill.findFirst({ where: { id: skillId, ...await publicSkillFilter() } }))) {
+    return res.status(404).json({ error: "Skill not found" });
+  }
   if (projectId && !(await prisma.project.findUnique({ where: { id: projectId } }))) return res.status(404).json({ error: "Project not found" });
 
   await prisma.review.create({ data: parsed.data });

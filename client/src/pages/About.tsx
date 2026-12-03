@@ -1,7 +1,13 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { api } from "../api";
 import { config } from "../config";
+import type { ResumeFile } from "../types";
 
 const focusAreas = ["IT Support", "CRM", "AI Automation", "Customer Experience"];
+
+const aboutIntro =
+  "I work across technology, IT support, and customer experience, with a strong interest in how digital tools can make work better for people. My tech experience includes full-stack development, CRM platforms, workflow improvement, and AI automation. I enjoy solving practical problems, building clear and reliable digital experiences, and helping people get the most from the tools they use. I’m especially interested in HR Tech: systems that support recruitment, onboarding, employee services, and people operations. I’m curious about how thoughtful software can connect teams, reduce repetitive work, and give people a smoother experience throughout their time at an organization. I continue to develop my skills through hands-on projects and learning, bringing a people-first mindset to every technical challenge.";
 
 const strengths = [
   {
@@ -22,13 +28,20 @@ const strengths = [
 ];
 
 export default function About() {
+  const [resume, setResume] = useState<ResumeFile | null>(null);
+  const [resumeError, setResumeError] = useState(false);
+
+  useEffect(() => {
+    api.get<ResumeFile>("/resume").then(setResume).catch(() => setResumeError(true));
+  }, []);
+
   return (
     <div className="page about-page">
       <section className="about-hero">
         <div className="about-copy">
           <p className="eyebrow"><span className="eyebrow-dot" /> A LITTLE ABOUT ME</p>
           <h1>Curious by nature.<br /><span>Practical by design.</span></h1>
-          <p className="about-bio">{config.intro}</p>
+          <p className="about-bio">{aboutIntro}</p>
           <div className="hero-actions">
             <a className="btn" href={`mailto:${config.email}`}>Get in touch <span aria-hidden="true">↗</span></a>
             <Link className="btn btn-ghost about-project-link" to="/projects">Explore my projects <span aria-hidden="true">↗</span></Link>
@@ -79,6 +92,23 @@ export default function About() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="about-cv" aria-labelledby="about-cv-title">
+        <div>
+          <p className="eyebrow">MY CV</p>
+          <h2 id="about-cv-title">A closer look at my experience.</h2>
+          <p className="muted">Download my CV for more about my background and skills.</p>
+        </div>
+        {resume?.available && resume.url ? (
+          <a className="btn" href={resume.url} download="Oluwatobiloba-CV.pdf">
+            Download my CV <span aria-hidden="true">↓</span>
+          </a>
+        ) : resumeError ? (
+          <p className="muted" role="status">CV availability could not be checked. Please try again later.</p>
+        ) : (
+          <p className="muted">My CV will be available here soon.</p>
+        )}
       </section>
 
       <section className="about-cta">
