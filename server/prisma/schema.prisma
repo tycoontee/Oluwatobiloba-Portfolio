@@ -2,10 +2,9 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// SQLite for easy local development.
-// To use PostgreSQL later: change provider to "postgresql" and DATABASE_URL to your connection string.
+// PostgreSQL schema used for production deployments.
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

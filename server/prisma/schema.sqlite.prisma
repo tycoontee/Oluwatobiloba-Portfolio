@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite schema used for local development.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Skill {
+  id            Int              @id @default(autoincrement())
+  name          String
+  category      String
+  level         Int              @default(3)
+  icon          String?
+  description   String?
+  learningStory String?
+  learnedAt     DateTime         @default(now())
+  isLearning    Boolean          @default(false)
+  isVisible     Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  projects      ProjectSkill[]
+  milestones    SkillMilestone[]
+  reviews       Review[]
+}
+
+model SkillMilestone {
+  id         Int      @id @default(autoincrement())
+  skillId    Int
+  title      String
+  detail     String?
+  achievedAt DateTime
+  createdAt  DateTime @default(now())
+  skill      Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId, achievedAt])
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Industry {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  companies Company[]
+}
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  name        String
+  role        String?
+  description String?
+  websiteUrl  String?
+  logoUrl     String?
+  startedAt   DateTime?
+  endedAt     DateTime?
+  isCurrent   Boolean  @default(false)
+  industryId  Int
+  createdAt   DateTime @default(now())
+  industry    Industry @relation(fields: [industryId], references: [id], onDelete: Restrict)
+
+  @@index([industryId, isCurrent])
+}
+
+model Project {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String
+  imageUrl    String?
+  liveUrl     String?
+  repoUrl     String?
+  createdAt   DateTime       @default(now())
+  skills      ProjectSkill[]
+  reviews     Review[]
+}
+
+model ProjectSkill {
+  projectId Int
+  skillId   Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  skillId   Int?
+  projectId Int?
+  name      String
+  rating    Int
+  comment   String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  skill     Skill?   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}

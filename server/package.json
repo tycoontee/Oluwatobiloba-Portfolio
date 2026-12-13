@@ -5,8 +5,11 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
+    "start:render": "npm run db:push:render && tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "db:push": "prisma db push",
+    "db:generate:render": "prisma generate --schema prisma/schema.prisma",
+    "db:push": "prisma db push --schema prisma/schema.sqlite.prisma",
+    "db:push:render": "prisma db push --schema prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio"
   },

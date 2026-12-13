@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { requireAdmin } from "../middleware/auth";
 
-export const uploadDir = path.resolve("uploads");
+export const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? "uploads");
 
 const allowed: Record<string, string> = {
   "image/jpeg": ".jpg",

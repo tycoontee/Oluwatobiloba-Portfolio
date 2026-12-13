@@ -48,7 +48,8 @@ portfolio/
 ├── server/
 │   ├── .env.example          copy to .env
 │   ├── prisma/
-│   │   ├── schema.prisma     Category, Skill, Industry, Company, Project, Review
+│   │   ├── schema.sqlite.prisma  local development schema
+│   │   ├── schema.prisma     PostgreSQL production schema
 │   │   └── seed.ts           sample data
 │   ├── uploads/              project screenshots, skill logos and company logos land here
 │   └── src/
@@ -96,8 +97,37 @@ portfolio/
 
 ## Going live
 
-- **Database:** in `server/prisma/schema.prisma` change `provider` to `"postgresql"` and set `DATABASE_URL` to your hosted database (Neon, Supabase, Railway). Run `npx prisma db push` again.
-- **Server:** deploy `server/` to Render or Railway. Set the same variables as `.env`, with `CLIENT_ORIGIN` set to your site's URL. Start command: `npm start`.
-- **Client:** deploy `client/` to Vercel or Netlify (build command `npm run build`, output `dist`). Because the client calls `/api` on its own domain, add a rewrite from `/api/*` and `/uploads/*` to your server's URL.
-- **Uploads:** most hosts wipe the server's disk on redeploy. For production, attach a persistent disk or switch the upload route to Cloudinary.
-- Use a long random `JWT_SECRET` and a strong `ADMIN_PASSWORD`.
+### Deploy to Render
+
+The Render setup below runs the API and built website in one web service, with PostgreSQL for data. Local development continues to use SQLite.
+
+1. Push the project to a GitHub repository. In Render, create a **PostgreSQL** database and a **Web Service** from that repository. Put both in the same region.
+2. Set the Web Service's **Root Directory** to the repository root. Use these commands:
+
+   **Build command**
+   ```bash
+   npm install --include=dev --prefix server && npm install --include=dev --prefix client && npm --prefix server run db:generate:render && npm --prefix client run build
+   ```
+
+   **Start command**
+   ```bash
+   npm --prefix server run start:render
+   ```
+
+   Set the health check path to `/api/health`.
+3. Add these environment variables to the Web Service:
+
+   | Key | Value |
+   | --- | --- |
+   | `DATABASE_URL` | The database's **Internal Database URL** from Render |
+   | `JWT_SECRET` | A new, long random secret; generate locally with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+   | `ADMIN_EMAIL` | The email address you will use to sign in at `/admin` |
+   | `ADMIN_PASSWORD` | A unique, strong password for the admin account |
+   | `CLIENT_ORIGIN` | Your deployed service URL, e.g. `https://your-service.onrender.com` |
+   | `UPLOAD_DIR` | `/var/data/uploads` when using a disk; otherwise `uploads` (uploads will not persist without a disk) |
+4. If you need uploaded logos, project images, or a CV to survive deploys, attach a **persistent disk** to the Web Service mounted at `/var/data`. Render disks require a paid web-service instance. Without a disk, uploaded files can disappear when the service restarts or deploys.
+5. Deploy. The start command creates/updates the PostgreSQL tables before starting the server. Open the service URL, check `/api/health`, then sign in at `/admin`.
+
+Render's free PostgreSQL databases are temporary and expire; choose a durable database plan or a PostgreSQL provider with suitable persistence for a live portfolio. The existing local SQLite database is not automatically copied to PostgreSQL. If it contains content you want to keep, export/migrate it before switching visitors to the deployed site. The production database schema is `server/prisma/schema.prisma`; local setup uses `server/prisma/schema.sqlite.prisma`.
+
+Never put production credentials in `.env.example` or commit them to Git. If any real credentials were previously committed or shared, rotate them before deploying.
