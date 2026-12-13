@@ -12,7 +12,7 @@ export const config = {
     "a Customer Experience Specialist",
   ],
   intro:
-    "I’m a full-stack developer and IT support specialist with a passion for creating seamless digital experiences. I thrive on solving complex problems, optimizing workflows, and delivering innovative solutions that enhance user satisfaction. With a strong foundation in both front-end and back-end technologies, I bring a holistic approach to software development, ensuring that every project I undertake is not only functional but also user-friendly and visually appealing.",
+    "Organizations run better when their people are supported and their tools actually work. That's the space I work in.I handle day-to-day HR operations, including recruitment, onboarding, employee services, and HR systems, and I troubleshoot technical issues so users can get the most from the tools they rely on. Alongside that, I work with CRM platforms, workflow improvement, AI automation, and full-stack development. What I enjoy most is finding practical ways to simplify processes, improve the experience for employees and customers, and keep teams connected and productive.",
   email: "oluwatobilobavictorayobami@gmail.com",
   github: "https://github.com/tycoontee",
   linkedin: "https://www.linkedin.com/in/𝗢𝗹𝘂𝘄𝗮𝘁𝗼𝗯𝗶𝗹𝗼𝗯𝗮-𝗩𝗶𝗰𝘁𝗼𝗿-𝗔𝘆𝗼𝗯𝗮𝗺𝗶-a96433109",
