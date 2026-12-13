@@ -4,7 +4,7 @@ import { api } from "../api";
 import { config } from "../config";
 import type { ResumeFile } from "../types";
 
-const focusAreas = ["IT Support", "CRM", "AI Automation", "Customer Experience"];
+const focusAreas = [ "HR Tech", "IT Support", "CRM", "AI Automation", "Customer Experience"];
 
 const aboutIntro =
   "I work across technology, IT support, and customer experience, with a strong interest in how digital tools can make work better for people. My tech experience includes full-stack development, CRM platforms, workflow improvement, and AI automation. I enjoy solving practical problems, building clear and reliable digital experiences, and helping people get the most from the tools they use. I’m especially interested in HR Tech: systems that support recruitment, onboarding, employee services, and people operations. I’m curious about how thoughtful software can connect teams, reduce repetitive work, and give people a smoother experience throughout their time at an organization. I continue to develop my skills through hands-on projects and learning, bringing a people-first mindset to every technical challenge.";
