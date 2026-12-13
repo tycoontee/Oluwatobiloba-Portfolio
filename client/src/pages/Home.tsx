@@ -68,6 +68,13 @@ export default function Home() {
         <div className="home-hero-copy">
           <p className="eyebrow"><span className="eyebrow-dot" /> HR TECH · IT SUPPORT · CRM · AI AUTOMATION · CUSTOMER EXPERIENCE</p>
           <h1>{config.headline}</h1>
+          <p className="hero-roles">
+            I am
+            <span className="hero-role-cycle" aria-hidden="true">
+              {config.roles.map((role) => <span className="hero-role" key={role}>{role}</span>)}
+            </span>
+            <span className="sr-only">{config.roles.join(", ")}.</span>
+          </p>
           <p className="hero-description">{config.intro}</p>
           <div className="hero-actions">
             <a className="btn" href="#skills">Explore my skills <span aria-hidden="true">↓</span></a>

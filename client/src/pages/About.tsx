@@ -62,7 +62,7 @@ export default function About() {
           </div>
           <div className="about-caption">
             <span className="status-dot" />
-            <span><strong>{config.name}</strong><small>Developer · IT Support Specialist</small></span>
+            <span><strong>{config.name}</strong><small>HR Tech ·  Developer · IT Support Specialist</small></span>
           </div>
           <span className="about-decoration" aria-hidden="true">✳</span>
         </div>
@@ -101,7 +101,7 @@ export default function About() {
           <p className="muted">Download my CV for more about my background and skills.</p>
         </div>
         {resume?.available && resume.url ? (
-          <a className="btn" href={resume.url} download="Oluwatobiloba-CV.pdf">
+          <a className="btn" href={resume.url} download={`${config.name}-CV.pdf`}>
             Download my CV <span aria-hidden="true">↓</span>
           </a>
         ) : resumeError ? (
