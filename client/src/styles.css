@@ -222,7 +222,7 @@ nav a.nav-contact:hover { border-color: var(--leaf); color: var(--leaf); }
 .home-hero::before, .home-hero::after { position: absolute; z-index: -1; content: ""; pointer-events: none; }
 .home-hero::before { width: 38rem; height: 38rem; top: -27rem; left: -12rem; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; box-shadow: 0 0 0 4rem rgba(255,255,255,.022), 0 0 0 8rem rgba(255,255,255,.018); }
 .home-hero::after { width: 28rem; height: 28rem; right: -15rem; bottom: -19rem; border-radius: 50%; background: rgba(120,102,237,.25); filter: blur(12px); }
-.home-hero-copy { position: relative; z-index: 2; }
+.home-hero-copy { position: relative; z-index: 2; min-width: 0; }
 .home-hero .eyebrow { display: flex; align-items: center; gap: .7rem; color: #c1b9ff; }
 .eyebrow-dot, .status-dot { display: inline-block; flex: 0 0 auto; width: .55rem; height: .55rem; border-radius: 50%; background: #afa3ff; box-shadow: 0 0 0 5px rgba(175,163,255,.13); }
 .home-hero h1 { max-width: 11ch; margin: 1.25rem 0 1.5rem; color: #fff; font-size: clamp(3rem, 6.5vw, 5.8rem); line-height: .99; }
@@ -483,6 +483,8 @@ select {
   nav a.nav-contact { padding: .45rem .65rem; }
   .page { padding: .85rem; }
   .home-hero { border-radius: 18px; }
+  .home-hero h1 { max-width: 100%; font-size: clamp(2rem, 10.5vw, 3.2rem); }
+  .hero-role-cycle { min-height: 3.2em; }
   .hero-actions { align-items: stretch; }
   .hero-actions .btn { flex: 1; padding-inline: .7rem; font-size: .83rem; }
   .hero-art { min-height: 285px; }
