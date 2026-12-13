@@ -1,9 +1,9 @@
 // Edit this file to personalise the site. No database needed for these.
 export const config = {
-  name: "Ayobamikale",
-  initials: "A",
+  name: "Victor",
+  initials: "V",
   profileImage: "/profile.jpg",
-  headline: "My name is AYOBAMIKALE.",
+  headline: "My name is VICTOR.",
   roles: [
     "an IT Support Specialist",
     "an AI Automation Specialist",
