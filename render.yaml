@@ -8,7 +8,7 @@ services:
     name: portfolio
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev --prefix server && npm install --include=dev --prefix client && npm --prefix server run db:generate:render && npm --prefix client run build
+    buildCommand: npm ci --include=dev --no-audit --no-fund --prefix server && npm ci --include=dev --no-audit --no-fund --prefix client && npm --prefix server run db:generate:render && npm --prefix client run build
     startCommand: npm --prefix server run start:render
     healthCheckPath: /api/health
     envVars:
