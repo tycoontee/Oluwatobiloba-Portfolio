@@ -907,7 +907,7 @@ select {
   --theme-header-radius: 0;
 }
 :root[data-theme="forest"] {
-  --theme-font-display: Georgia, "Times New Roman", serif;
+  --theme-font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --theme-font-body: "Public Sans", system-ui, sans-serif;
   --theme-card-radius: 32px 32px 32px 10px;
   --theme-card-border: 1px solid rgba(63,152,101,.28);
@@ -970,6 +970,13 @@ select {
 :root[data-theme="dark"] .company-description,
 :root[data-theme="dark"] .milestone-list time,
 :root[data-theme="dark"] .milestone-list p { color: var(--muted); }
+:root[data-theme="dark"] .hero-actions .btn,
+:root[data-theme="dark"] .hero-actions .btn-ghost,
+:root[data-theme="dark"] .hero-actions .btn span {
+  color: #fff;
+}
+:root[data-theme="dark"] .hero-actions .btn { background: #7866ed; border-color: #7866ed; }
+:root[data-theme="dark"] .hero-actions .btn-ghost { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.28); }
 :root[data-theme="dark"] a { color: #bdb5ff; }
 :root[data-theme="dark"] nav a.active,
 :root[data-theme="dark"] nav a:hover,
@@ -1014,6 +1021,22 @@ select {
 :root[data-theme="ocean"] .site-footer,
 :root[data-theme="ocean"] .site-footer a,
 :root[data-theme="ocean"] .site-footer strong { color: #f7fcfd; }
+
+/* Keep the established Light typography across every theme. */
+:root[data-theme="dark"],
+:root[data-theme="forest"],
+:root[data-theme="ocean"] {
+  --theme-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --theme-font-body: "Public Sans", system-ui, sans-serif;
+}
+:root[data-theme="dark"] h1,
+:root[data-theme="forest"] h1,
+:root[data-theme="ocean"] h1 {
+  font-weight: 700;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: -.035em;
+}
 
 :root[data-theme] .site-header {
   border: var(--theme-card-border);
