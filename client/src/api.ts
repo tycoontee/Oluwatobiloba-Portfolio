@@ -1,3 +1,4 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "";
 const TOKEN_KEY = "portfolio_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -9,7 +10,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`/api${path}`, { ...options, headers });
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
+  ...options,
+  headers
+});
 
   if (res.status === 401 && path !== "/auth/login") {
     setToken(null);
