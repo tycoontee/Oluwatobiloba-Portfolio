@@ -26,11 +26,16 @@ fs.mkdirSync(uploadDir, { recursive: true });
 
 const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+const allowedOrigin = process.env.CLIENT_ORIGIN?.trim().replace(/\/+$/, "");
+const developmentOrigins = new Set(["http://localhost:5173", "http://127.0.0.1:5173"]);
 app.use(
   cors({
     origin: (origin, callback) => {
-      const configuredOrigin = process.env.CLIENT_ORIGIN;
-      if (!configuredOrigin || !origin || origin === configuredOrigin) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      const normalizedOrigin = origin.replace(/\/+$/, "");
+      if (!allowedOrigin || normalizedOrigin === allowedOrigin || developmentOrigins.has(normalizedOrigin)) {
         return callback(null, true);
       }
       callback(new Error("Origin is not allowed"));

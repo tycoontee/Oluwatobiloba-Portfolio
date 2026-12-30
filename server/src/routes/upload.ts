@@ -2,9 +2,11 @@ import { Router } from "express";
 import multer from "multer";
 import path from "node:path";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import { requireAdmin } from "../middleware/auth";
 
 export const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? "uploads");
+fs.mkdirSync(uploadDir, { recursive: true });
 
 const allowed: Record<string, string> = {
   "image/jpeg": ".jpg",
