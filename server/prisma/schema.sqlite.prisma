@@ -73,11 +73,23 @@ model Project {
   title       String
   description String
   imageUrl    String?
+  media       ProjectMedia[]
   liveUrl     String?
   repoUrl     String?
   createdAt   DateTime       @default(now())
   skills      ProjectSkill[]
   reviews     Review[]
+}
+
+model ProjectMedia {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  url       String
+  type      String
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
 }
 
 model ProjectSkill {

@@ -26,7 +26,15 @@ export default function Projects() {
         {projects?.map((p) => (
           <article key={p.id} className="project">
             <div className="project-visual">
-              {p.imageUrl ? (
+              {p.media && p.media.length > 0 ? (
+                <div className="project-gallery">
+                  {p.media.map((item, index) => item.type === "video" ? (
+                    <video key={item.id} src={item.url} controls preload="metadata" aria-label={`Video ${index + 1} for ${p.title}`} />
+                  ) : (
+                    <img key={item.id} src={item.url} alt={`${p.title} gallery ${index + 1}`} loading="lazy" />
+                  ))}
+                </div>
+              ) : p.imageUrl ? (
                 <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading="lazy" />
               ) : (
                 <div className="project-placeholder" aria-hidden="true"><span>{p.title.slice(0, 1).toUpperCase()}</span></div>

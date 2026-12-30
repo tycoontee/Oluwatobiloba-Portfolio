@@ -318,6 +318,14 @@ nav a.nav-contact:hover { border-color: var(--leaf); color: var(--leaf); }
 .project { grid-template-columns: minmax(270px, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(1.25rem, 4vw, 3.5rem); padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 14px 40px rgba(31,34,58,.035); }
 .project-visual { position: relative; min-width: 0; }
 .project-visual img { display: block; }
+.project-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.project-gallery img,
+.project-gallery video { width: 100%; min-width: 0; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; object-fit: cover; background: #111318; }
+.project-gallery > :only-child { grid-column: 1 / -1; }
+.project-media-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.project-media-preview { display: grid; gap: .35rem; padding: .55rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.project-media-preview img,
+.project-media-preview video { width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; object-fit: cover; background: #111318; }
 .project-placeholder { display: grid; min-height: 260px; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 75% 25%, rgba(255,255,255,.55), transparent 28%), linear-gradient(135deg, #d6d0ff, #8b7bed 60%, #5548a5); }
 .project-placeholder span { color: rgba(255,255,255,.85); font: 700 clamp(5rem, 12vw, 9rem)/1 var(--font-display); letter-spacing: -.1em; }
 .project-index { position: absolute; top: .75rem; left: .75rem; display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; background: rgba(32,34,54,.36); color: #fff; font-size: .7rem; backdrop-filter: blur(8px); }

@@ -11,17 +11,29 @@ const projectSchema = z.object({
   title: z.string().trim().min(1, "Project title is required").max(100),
   description: z.string().trim().min(1, "Description is required").max(2000),
   imageUrl: z.string().max(300).nullable().optional(),
+  media: z.array(z.object({
+    url: z.string().max(300),
+    type: z.enum(["image", "video"]),
+  })).max(11, "A project can have at most 10 images and 1 video").refine(
+    (media) => media.filter((item) => item.type === "image").length <= 10 &&
+      media.filter((item) => item.type === "video").length <= 1,
+    "A project can have at most 10 images and 1 video",
+  ).optional(),
   liveUrl: z.string().url("Live link must be a full URL").nullable().optional(),
   repoUrl: z.string().url("Repository link must be a full URL").nullable().optional(),
   skillIds: z.array(z.number().int()).default([]),
 });
 
-const include = { skills: { include: { skill: { select: { id: true, name: true, icon: true } } } } };
+const include = {
+  skills: { include: { skill: { select: { id: true, name: true, icon: true } } } },
+  media: { orderBy: { createdAt: "asc" as const } },
+};
 const publicInclude = async () => ({
   skills: {
     where: { skill: await publicSkillFilter() },
     include: { skill: { select: { id: true, name: true, icon: true } } },
   },
+  media: { orderBy: { createdAt: "asc" as const } },
 });
 
 const flatten = <T extends { skills: { skill: unknown }[] }>(p: T) => ({ ...p, skills: p.skills.map((s) => s.skill) });
@@ -61,9 +73,9 @@ router.post("/", requireAdmin, async (req, res) => {
   const parsed = projectSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: firstError(parsed.error) });
 
-  const { skillIds, ...data } = parsed.data;
+  const { skillIds, media = [], ...data } = parsed.data;
   const project = await prisma.project.create({
-    data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) } },
+    data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) }, media: { create: media } },
     include,
   });
   res.status(201).json(flatten(project));
@@ -75,13 +87,14 @@ router.put("/:id", requireAdmin, async (req, res) => {
   if (!id) return res.status(400).json({ error: "Invalid id" });
   if (!parsed.success) return res.status(400).json({ error: firstError(parsed.error) });
 
-  const { skillIds, ...data } = parsed.data;
+  const { skillIds, media = [], ...data } = parsed.data;
   try {
-    const [, project] = await prisma.$transaction([
+    const [, , project] = await prisma.$transaction([
       prisma.projectSkill.deleteMany({ where: { projectId: id } }),
+      prisma.projectMedia.deleteMany({ where: { projectId: id } }),
       prisma.project.update({
         where: { id },
-        data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) } },
+        data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) }, media: { create: media } },
         include,
       }),
     ]);

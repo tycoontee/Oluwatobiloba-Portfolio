@@ -858,7 +858,8 @@ function ResumeTab() {
 }
 
 /* ---------- Projects ---------- */
-const emptyProject = { title: "", description: "", imageUrl: "", liveUrl: "", repoUrl: "", skillIds: [] as number[] };
+type ProjectMediaForm = { url: string; type: "image" | "video" };
+const emptyProject = { title: "", description: "", imageUrl: "", media: [] as ProjectMediaForm[], liveUrl: "", repoUrl: "", skillIds: [] as number[] };
 
 function ProjectsTab() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -886,6 +887,26 @@ function ProjectsTab() {
     }
   }
 
+  async function uploadMedia(file: File | undefined) {
+    if (!file) return;
+    const isVideo = file.type.startsWith("video/");
+    const imageCount = form.media.filter((item) => item.type === "image").length;
+    const videoCount = form.media.filter((item) => item.type === "video").length;
+    if ((isVideo && videoCount >= 1) || (!isVideo && imageCount >= 10)) {
+      setMsg(isVideo ? "A project can contain one video." : "A project can contain at most 10 images.");
+      return;
+    }
+    const data = new FormData();
+    data.append("media", file);
+    try {
+      const { url, type } = await api.post<{ url: string; type: "image" | "video" }>("/upload/media", data);
+      setForm((current) => ({ ...current, media: [...current.media, { url, type }] }));
+      setMsg(`${type === "video" ? "Video" : "Image"} added to the project`);
+    } catch (err) {
+      setMsg((err as Error).message);
+    }
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault();
     setMsg("");
@@ -905,7 +926,15 @@ function ProjectsTab() {
 
   function edit(p: Project) {
     setEditId(p.id);
-    setForm({ title: p.title, description: p.description, imageUrl: p.imageUrl ?? "", liveUrl: p.liveUrl ?? "", repoUrl: p.repoUrl ?? "", skillIds: p.skills.map((s) => s.id) });
+    setForm({
+      title: p.title,
+      description: p.description,
+      imageUrl: p.imageUrl ?? "",
+      media: p.media?.map(({ url, type }) => ({ url, type })) ?? [],
+      liveUrl: p.liveUrl ?? "",
+      repoUrl: p.repoUrl ?? "",
+      skillIds: p.skills.map((s) => s.id),
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -942,6 +971,39 @@ function ProjectsTab() {
           <input type="file" accept="image/*" onChange={(e) => upload(e.target.files?.[0])} />
         </label>
         {form.imageUrl && <img className="thumb" src={form.imageUrl} alt="Uploaded screenshot preview" />}
+        <label>
+          Project gallery (up to 10 images and 1 video)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+            disabled={form.media.length >= 11}
+            onChange={(e) => {
+              uploadMedia(e.target.files?.[0]);
+              e.currentTarget.value = "";
+            }}
+          />
+          <span className="muted">Images up to 3 MB; videos up to 20 MB. MP4 and WebM are recommended.</span>
+        </label>
+        {form.media.length > 0 && (
+          <div className="project-media-previews">
+            {form.media.map((item, index) => (
+              <div className="project-media-preview" key={`${item.url}-${index}`}>
+                {item.type === "video" ? (
+                  <video src={item.url} controls preload="metadata" />
+                ) : (
+                  <img src={item.url} alt={`Project gallery item ${index + 1}`} />
+                )}
+                <button
+                  type="button"
+                  className="link-btn danger"
+                  onClick={() => setForm((current) => ({ ...current, media: current.media.filter((_, itemIndex) => itemIndex !== index) }))}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
         <fieldset>
           <legend>Skills used</legend>
           <div className="chips">
