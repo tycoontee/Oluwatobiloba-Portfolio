@@ -3,13 +3,31 @@ import { api } from "../api";
 import type { Project } from "../types";
 import ReviewForm from "../components/ReviewForm";
 
+type MediaViewer = { projectTitle: string; items: NonNullable<Project["media"]>; index: number };
+
 export default function Projects() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [error, setError] = useState("");
+  const [viewer, setViewer] = useState<MediaViewer | null>(null);
 
   useEffect(() => {
     api.get<Project[]>("/projects").then(setProjects).catch((e: Error) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    if (!viewer) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewer(null);
+      if (event.key === "ArrowRight") setViewer((current) => current && { ...current, index: (current.index + 1) % current.items.length });
+      if (event.key === "ArrowLeft") setViewer((current) => current && { ...current, index: (current.index - 1 + current.items.length) % current.items.length });
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, [viewer]);
 
   return (
     <div className="page">
@@ -29,13 +47,32 @@ export default function Projects() {
               {p.media && p.media.length > 0 ? (
                 <div className="project-gallery">
                   {p.media.map((item, index) => item.type === "video" ? (
-                    <video key={item.id} src={item.url} controls preload="metadata" aria-label={`Video ${index + 1} for ${p.title}`} />
+                    <button
+                      type="button"
+                      key={item.id}
+                      className="project-media-button"
+                      aria-label={`Open video ${index + 1} for ${p.title}`}
+                      onClick={() => setViewer({ projectTitle: p.title, items: p.media!, index })}
+                    >
+                      <video src={item.url} controls={false} preload="metadata" aria-hidden="true" />
+                      <span aria-hidden="true" className="video-play">▶</span>
+                    </button>
                   ) : (
-                    <img key={item.id} src={item.url} alt={`${p.title} gallery ${index + 1}`} loading="lazy" />
+                    <button
+                      type="button"
+                      key={item.id}
+                      className="project-media-button"
+                      aria-label={`Open image ${index + 1} for ${p.title}`}
+                      onClick={() => setViewer({ projectTitle: p.title, items: p.media!, index })}
+                    >
+                      <img src={item.url} alt={`${p.title} gallery ${index + 1}`} loading="lazy" />
+                    </button>
                   ))}
                 </div>
               ) : p.imageUrl ? (
-                <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading="lazy" />
+                <button type="button" className="project-media-button" aria-label={`Open screenshot for ${p.title}`} onClick={() => setViewer({ projectTitle: p.title, items: [{ id: 0, url: p.imageUrl!, type: "image" }], index: 0 })}>
+                  <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading="lazy" />
+                </button>
               ) : (
                 <div className="project-placeholder" aria-hidden="true"><span>{p.title.slice(0, 1).toUpperCase()}</span></div>
               )}
@@ -74,6 +111,26 @@ export default function Projects() {
           </article>
         ))}
       </div>
+
+      {viewer && (
+        <div className="media-lightbox" role="dialog" aria-modal="true" aria-label={`${viewer.projectTitle} media viewer`} onClick={() => setViewer(null)}>
+          <button type="button" className="media-lightbox-close" aria-label="Close media viewer" onClick={() => setViewer(null)}>×</button>
+          {viewer.items.length > 1 && (
+            <>
+              <button type="button" className="media-lightbox-prev" aria-label="Previous media" onClick={(event) => { event.stopPropagation(); setViewer({ ...viewer, index: (viewer.index - 1 + viewer.items.length) % viewer.items.length }); }}>‹</button>
+              <button type="button" className="media-lightbox-next" aria-label="Next media" onClick={(event) => { event.stopPropagation(); setViewer({ ...viewer, index: (viewer.index + 1) % viewer.items.length }); }}>›</button>
+            </>
+          )}
+          <div className="media-lightbox-content" onClick={(event) => event.stopPropagation()}>
+            {viewer.items[viewer.index].type === "video" ? (
+              <video key={viewer.items[viewer.index].url} src={viewer.items[viewer.index].url} controls autoPlay preload="metadata" />
+            ) : (
+              <img src={viewer.items[viewer.index].url} alt={`${viewer.projectTitle} media ${viewer.index + 1}`} />
+            )}
+            <p>{viewer.index + 1} / {viewer.items.length}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
