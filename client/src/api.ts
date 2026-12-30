@@ -21,7 +21,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Upload failed (${res.status}). Please try again.`);
+    throw new Error(body.error ?? `Request failed (${res.status}) at ${path}. Please try again.`);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }
