@@ -9,6 +9,7 @@ const companySchema = z.object({
   name: z.string().trim().min(1, "Company name is required").max(100),
   industryId: z.number().int().positive(),
   role: z.string().trim().max(100).nullable().optional(),
+  location: z.string().trim().max(150).nullable().optional(),
   description: z.string().trim().max(600).nullable().optional(),
   websiteUrl: z.string().url("Website must be a full URL").nullable().optional(),
   logoUrl: z.string().max(300).nullable().optional(),

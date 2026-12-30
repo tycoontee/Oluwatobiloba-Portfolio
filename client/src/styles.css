@@ -510,6 +510,7 @@ select {
 .company-current { flex: 0 0 auto; padding: .12rem .45rem; border-radius: 999px; background: #e7f4ec; color: #28714e; font-size: .63rem; font-weight: 700; }
 .company-current.is-past { background: #f0eef2; color: var(--muted); }
 .company-role { margin-top: .3rem; color: var(--deep); font-size: .82rem; font-weight: 600; }
+.company-location { margin-top: .25rem; color: var(--muted); font-size: .76rem; }
 .company-period { margin-top: .3rem; color: var(--muted); font-size: .72rem; }
 .company-description { margin-top: .6rem; color: var(--muted); font-size: .82rem; line-height: 1.6; }
 .company-link { display: inline-flex; gap: .3rem; margin-top: .7rem; font-size: .78rem; font-weight: 600; text-decoration: none; }

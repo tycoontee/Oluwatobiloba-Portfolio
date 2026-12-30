@@ -30,6 +30,7 @@ export interface Company {
   id: number;
   name: string;
   role?: string | null;
+  location?: string | null;
   description?: string | null;
   websiteUrl?: string | null;
   logoUrl?: string | null;

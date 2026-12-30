@@ -504,6 +504,7 @@ interface CompanyForm {
   name: string;
   industryId: number | "";
   role: string;
+  location: string;
   description: string;
   websiteUrl: string;
   logoUrl: string;
@@ -516,6 +517,7 @@ const emptyCompany = (): CompanyForm => ({
   name: "",
   industryId: "",
   role: "",
+  location: "",
   description: "",
   websiteUrl: "",
   logoUrl: "",
@@ -582,6 +584,7 @@ function ExperienceTab() {
       ...companyForm,
       industryId: Number(companyForm.industryId),
       role: companyForm.role.trim() || null,
+      location: companyForm.location.trim() || null,
       description: companyForm.description.trim() || null,
       websiteUrl: companyForm.websiteUrl.trim() || null,
       logoUrl: companyForm.logoUrl.trim() || null,
@@ -623,6 +626,7 @@ function ExperienceTab() {
       name: company.name,
       industryId: company.industryId,
       role: company.role ?? "",
+      location: company.location ?? "",
       description: company.description ?? "",
       websiteUrl: company.websiteUrl ?? "",
       logoUrl: company.logoUrl ?? "",
@@ -680,6 +684,10 @@ function ExperienceTab() {
           <label>
             Role or relationship <span className="muted">(optional)</span>
             <input value={companyForm.role} onChange={(e) => setCompanyForm({ ...companyForm, role: e.target.value })} maxLength={100} placeholder="e.g. IT Support Specialist" />
+          </label>
+          <label>
+            Location (optional)
+            <input value={companyForm.location} onChange={(e) => setCompanyForm({ ...companyForm, location: e.target.value })} maxLength={150} placeholder="e.g. Lagos, Nigeria" />
           </label>
           <label>
             Website <span className="muted">(optional)</span>

@@ -55,6 +55,7 @@ export default function CompanyTree({ industries, companies }: Props) {
                             <span className={`company-current${company.isCurrent ? "" : " is-past"}`}>{company.isCurrent ? "Current" : "Past"}</span>
                           </div>
                           {company.role && <p className="company-role">{company.role}</p>}
+                          {company.location && <p className="company-location">⌖ {company.location}</p>}
                           <p className="company-period">{dateRange(company)}</p>
                           {company.description && <p className="company-description">{company.description}</p>}
                           {company.websiteUrl && (
