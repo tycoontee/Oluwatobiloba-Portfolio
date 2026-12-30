@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { api, formatDate, getToken, setToken } from "../api";
+import { api, assetUrl, formatDate, getToken, setToken } from "../api";
 import type { Category, Company, Industry, Project, ResumeFile, Review, Skill, SkillDetail, SkillMilestone } from "../types";
 import Stars from "../components/Stars";
 
@@ -275,7 +275,7 @@ function SkillsTab() {
         {form.icon && /^(https?:\/\/|\/)/i.test(form.icon) && (
           <div className="skill-logo-preview">
             <div className="skill-logo-preview-circle">
-              <img src={form.icon} alt="Skill logo preview" />
+              <img src={assetUrl(form.icon)} alt="Skill logo preview" />
             </div>
             <button type="button" className="link-btn danger" onClick={() => setForm({ ...form, icon: "" })}>
               Remove logo

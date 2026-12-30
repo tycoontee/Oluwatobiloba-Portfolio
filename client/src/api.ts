@@ -1,6 +1,11 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "";
 const TOKEN_KEY = "portfolio_token";
 
+export const assetUrl = (url: string) => {
+  if (/^(https?:\/\/|data:|blob:)/i.test(url)) return url;
+  return `${API_BASE_URL}${url.startsWith("/") ? url : `/${url}`}`;
+};
+
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token: string | null) => (token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY));
 

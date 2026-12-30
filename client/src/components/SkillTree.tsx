@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
 import type { Skill } from "../types";
 import { config } from "../config";
+import { assetUrl } from "../api";
 
 interface Props {
   skills: Skill[];
@@ -158,7 +159,7 @@ export default function SkillTree({ skills, categories, selectedId, onSelect }: 
                   </clipPath>
                 </defs>
                 <image
-                  href={skill.icon}
+                  href={assetUrl(skill.icon)}
                   x={x - r}
                   y={y - r}
                   width={r * 2}
