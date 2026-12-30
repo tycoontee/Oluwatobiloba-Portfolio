@@ -886,3 +886,304 @@ select {
   .theme-popover { right: -.25rem; }
   .year-message { bottom: 1rem; right: 1rem; }
 }
+
+/* Full theme identities: structure, materials, typography and component geometry. */
+:root[data-theme="light"] {
+  --theme-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --theme-font-body: "Public Sans", system-ui, sans-serif;
+  --theme-card-radius: 18px;
+  --theme-card-border: 1px solid var(--line);
+  --theme-card-shadow: 0 14px 40px rgba(31,34,58,.035);
+  --theme-button-radius: 8px;
+  --theme-header-radius: 0;
+}
+:root[data-theme="dark"] {
+  --theme-font-display: "Public Sans", system-ui, sans-serif;
+  --theme-font-body: "Public Sans", system-ui, sans-serif;
+  --theme-card-radius: 3px;
+  --theme-card-border: 1px solid #454952;
+  --theme-card-shadow: 0 24px 70px rgba(0,0,0,.42);
+  --theme-button-radius: 2px;
+  --theme-header-radius: 0;
+}
+:root[data-theme="forest"] {
+  --theme-font-display: Georgia, "Times New Roman", serif;
+  --theme-font-body: "Public Sans", system-ui, sans-serif;
+  --theme-card-radius: 32px 32px 32px 10px;
+  --theme-card-border: 1px solid rgba(63,152,101,.28);
+  --theme-card-shadow: 0 22px 55px rgba(39,92,57,.12);
+  --theme-button-radius: 999px;
+  --theme-header-radius: 0 0 32px 32px;
+}
+:root[data-theme="ocean"] {
+  --theme-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --theme-font-body: "Public Sans", system-ui, sans-serif;
+  --theme-card-radius: 26px 8px 26px 8px;
+  --theme-card-border: 1px solid rgba(36,152,174,.34);
+  --theme-card-shadow: 0 22px 60px rgba(22,93,111,.16);
+  --theme-button-radius: 999px 9px 999px 9px;
+  --theme-header-radius: 0 0 26px 26px;
+}
+
+:root[data-theme] body { font-family: var(--theme-font-body); }
+:root[data-theme] h1,
+:root[data-theme] h2,
+:root[data-theme] h3,
+:root[data-theme] h4,
+:root[data-theme] .brand,
+:root[data-theme] .brand-mark,
+:root[data-theme] .hero-monogram,
+:root[data-theme] .project-placeholder span,
+:root[data-theme] .year-message strong { font-family: var(--theme-font-display); }
+
+/* Preserve the same words and hierarchy; themes change only the presentation. */
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] legend,
+:root[data-theme="dark"] strong,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] nav a,
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .brand-name,
+:root[data-theme="dark"] .brand-name small,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .footer-identity,
+:root[data-theme="dark"] .footer-links a,
+:root[data-theme="dark"] .text-link,
+:root[data-theme="dark"] .project-eyebrow,
+:root[data-theme="dark"] .project-role,
+:root[data-theme="dark"] .company-period,
+:root[data-theme="dark"] .company-description,
+:root[data-theme="dark"] .skill-hint,
+:root[data-theme="dark"] .milestone-list time,
+:root[data-theme="dark"] .milestone-list p {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .brand-name small,
+:root[data-theme="dark"] .footer-links a,
+:root[data-theme="dark"] .company-period,
+:root[data-theme="dark"] .company-description,
+:root[data-theme="dark"] .milestone-list time,
+:root[data-theme="dark"] .milestone-list p { color: var(--muted); }
+:root[data-theme="dark"] a { color: #bdb5ff; }
+:root[data-theme="dark"] nav a.active,
+:root[data-theme="dark"] nav a:hover,
+:root[data-theme="dark"] .text-link:hover,
+:root[data-theme="dark"] .footer-links a:hover { color: #dedaff; }
+:root[data-theme="dark"] .home-hero h1,
+:root[data-theme="dark"] .home-hero p,
+:root[data-theme="dark"] .home-hero .hero-description,
+:root[data-theme="dark"] .home-hero .hero-role,
+:root[data-theme="dark"] .home-hero .hero-email,
+:root[data-theme="dark"] .about-cta h2,
+:root[data-theme="dark"] .about-cta p,
+:root[data-theme="dark"] .site-footer,
+:root[data-theme="dark"] .site-footer a,
+:root[data-theme="dark"] .site-footer strong { color: #f4f1ea; }
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .project-eyebrow { color: #bdb5ff; }
+
+:root[data-theme="forest"] .home-hero,
+:root[data-theme="forest"] .about-cta,
+:root[data-theme="forest"] .site-footer,
+:root[data-theme="forest"] .home-hero h1,
+:root[data-theme="forest"] .home-hero p,
+:root[data-theme="forest"] .home-hero .hero-description,
+:root[data-theme="forest"] .home-hero .hero-role,
+:root[data-theme="forest"] .home-hero .hero-email,
+:root[data-theme="forest"] .about-cta h2,
+:root[data-theme="forest"] .about-cta p,
+:root[data-theme="forest"] .site-footer,
+:root[data-theme="forest"] .site-footer a,
+:root[data-theme="forest"] .site-footer strong { color: #f9fbf7; }
+:root[data-theme="ocean"] .home-hero,
+:root[data-theme="ocean"] .about-cta,
+:root[data-theme="ocean"] .site-footer,
+:root[data-theme="ocean"] .home-hero h1,
+:root[data-theme="ocean"] .home-hero p,
+:root[data-theme="ocean"] .home-hero .hero-description,
+:root[data-theme="ocean"] .home-hero .hero-role,
+:root[data-theme="ocean"] .home-hero .hero-email,
+:root[data-theme="ocean"] .about-cta h2,
+:root[data-theme="ocean"] .about-cta p,
+:root[data-theme="ocean"] .site-footer,
+:root[data-theme="ocean"] .site-footer a,
+:root[data-theme="ocean"] .site-footer strong { color: #f7fcfd; }
+
+:root[data-theme] .site-header {
+  border: var(--theme-card-border);
+  border-top: 0;
+  border-radius: var(--theme-header-radius);
+  box-shadow: var(--theme-card-shadow);
+}
+:root[data-theme="dark"] .site-header { margin: 0 .65rem; }
+:root[data-theme="forest"] .site-header,
+:root[data-theme="ocean"] .site-header { margin: 0 1.25rem; }
+
+:root[data-theme] .panel,
+:root[data-theme] .skill-intro,
+:root[data-theme] .project,
+:root[data-theme] .strength-card,
+:root[data-theme] .about-focus,
+:root[data-theme] .resume-admin,
+:root[data-theme] .experience-form,
+:root[data-theme] .company-industry,
+:root[data-theme] .category-admin,
+:root[data-theme] .project-media-preview,
+:root[data-theme] .theme-popover {
+  border: var(--theme-card-border);
+  border-radius: var(--theme-card-radius);
+  box-shadow: var(--theme-card-shadow);
+}
+:root[data-theme="forest"] .panel,
+:root[data-theme="forest"] .skill-intro,
+:root[data-theme="forest"] .project,
+:root[data-theme="forest"] .strength-card,
+:root[data-theme="forest"] .about-focus,
+:root[data-theme="forest"] .resume-admin,
+:root[data-theme="forest"] .experience-form,
+:root[data-theme="forest"] .company-industry,
+:root[data-theme="forest"] .category-admin,
+:root[data-theme="forest"] .project-media-preview {
+  background-image: radial-gradient(circle at 100% 0, rgba(63,152,101,.08), transparent 38%);
+}
+:root[data-theme="ocean"] .panel,
+:root[data-theme="ocean"] .skill-intro,
+:root[data-theme="ocean"] .project,
+:root[data-theme="ocean"] .strength-card,
+:root[data-theme="ocean"] .about-focus,
+:root[data-theme="ocean"] .resume-admin,
+:root[data-theme="ocean"] .experience-form,
+:root[data-theme="ocean"] .company-industry,
+:root[data-theme="ocean"] .category-admin,
+:root[data-theme="ocean"] .project-media-preview,
+:root[data-theme="ocean"] .theme-popover {
+  background-color: rgba(247,252,253,.82);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-theme] .btn,
+:root[data-theme] .theme-trigger,
+:root[data-theme] .chip,
+:root[data-theme] nav a.nav-contact { border-radius: var(--theme-button-radius); }
+:root[data-theme="dark"] .btn { border: 1px solid var(--leaf); background: transparent; color: var(--leaf); }
+:root[data-theme="dark"] .btn:hover { background: var(--leaf); color: #111318; }
+:root[data-theme="forest"] .btn { background: var(--deep); border-color: var(--deep); }
+:root[data-theme="ocean"] .btn { background: linear-gradient(135deg, var(--leaf), #4cc1c9); border: 0; }
+
+:root[data-theme="dark"] .home-hero,
+:root[data-theme="dark"] .about-cta,
+:root[data-theme="dark"] .site-footer {
+  border: 1px solid #454952;
+  border-radius: 3px;
+  background: #171a20;
+  box-shadow: 0 30px 90px rgba(0,0,0,.48);
+}
+:root[data-theme="forest"] .home-hero,
+:root[data-theme="forest"] .about-cta,
+:root[data-theme="forest"] .site-footer {
+  border: 1px solid rgba(63,152,101,.38);
+  border-radius: 42px 42px 42px 14px;
+  background: #224837;
+  box-shadow: 0 28px 75px rgba(39,92,57,.18);
+}
+:root[data-theme="ocean"] .home-hero,
+:root[data-theme="ocean"] .about-cta,
+:root[data-theme="ocean"] .site-footer {
+  border: 1px solid rgba(36,152,174,.4);
+  border-radius: 34px 10px 34px 10px;
+  background: linear-gradient(135deg, #155e70, #1d2032 72%);
+  box-shadow: 0 28px 75px rgba(22,93,111,.24);
+}
+
+:root[data-theme="dark"] .skill-map-wrap,
+:root[data-theme="dark"] .timeline-section,
+:root[data-theme="dark"] .company-card,
+:root[data-theme="dark"] .industry-node,
+:root[data-theme="dark"] .about-caption,
+:root[data-theme="dark"] .about-cv,
+:root[data-theme="dark"] .milestone-fields,
+:root[data-theme="dark"] .project-placeholder {
+  border: 1px solid #454952;
+  border-radius: 3px;
+  background: #1b1e25;
+  box-shadow: none;
+}
+:root[data-theme="forest"] .skill-map-wrap,
+:root[data-theme="forest"] .timeline-section,
+:root[data-theme="forest"] .company-card,
+:root[data-theme="forest"] .industry-node,
+:root[data-theme="forest"] .about-caption,
+:root[data-theme="forest"] .about-cv,
+:root[data-theme="forest"] .milestone-fields,
+:root[data-theme="forest"] .project-placeholder {
+  border: 1px solid rgba(63,152,101,.28);
+  border-radius: 26px 26px 26px 8px;
+  background: #edf3e9;
+}
+:root[data-theme="ocean"] .skill-map-wrap,
+:root[data-theme="ocean"] .timeline-section,
+:root[data-theme="ocean"] .company-card,
+:root[data-theme="ocean"] .industry-node,
+:root[data-theme="ocean"] .about-caption,
+:root[data-theme="ocean"] .about-cv,
+:root[data-theme="ocean"] .milestone-fields,
+:root[data-theme="ocean"] .project-placeholder {
+  border: 1px solid rgba(36,152,174,.3);
+  border-radius: 22px 7px 22px 7px;
+  background: rgba(231,246,249,.72);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-theme="dark"] .project-gallery img,
+:root[data-theme="dark"] .project-gallery video,
+:root[data-theme="dark"] .project-media-preview img,
+:root[data-theme="dark"] .project-media-preview video,
+:root[data-theme="dark"] .project img,
+:root[data-theme="dark"] .thumb { border-radius: 2px; }
+:root[data-theme="forest"] .project-gallery img,
+:root[data-theme="forest"] .project-gallery video,
+:root[data-theme="forest"] .project-media-preview img,
+:root[data-theme="forest"] .project-media-preview video,
+:root[data-theme="forest"] .project img,
+:root[data-theme="forest"] .thumb { border-radius: 24px 24px 24px 8px; }
+:root[data-theme="ocean"] .project-gallery img,
+:root[data-theme="ocean"] .project-gallery video,
+:root[data-theme="ocean"] .project-media-preview img,
+:root[data-theme="ocean"] .project-media-preview video,
+:root[data-theme="ocean"] .project img,
+:root[data-theme="ocean"] .thumb { border-radius: 22px 7px 22px 7px; }
+
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  border: 1px solid #454952;
+  border-radius: 2px;
+  background: #111318;
+  color: var(--ink);
+}
+:root[data-theme="forest"] input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+:root[data-theme="forest"] textarea,
+:root[data-theme="forest"] select {
+  border: 1px solid rgba(63,152,101,.35);
+  border-radius: 999px;
+  background: #f9fbf7;
+  color: var(--ink);
+}
+:root[data-theme="ocean"] input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+:root[data-theme="ocean"] textarea,
+:root[data-theme="ocean"] select {
+  border: 1px solid rgba(36,152,174,.35);
+  border-radius: 999px 8px 999px 8px;
+  background: rgba(247,252,253,.78);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .tabs button.on { border-bottom-width: 4px; }
+:root[data-theme="forest"] .tabs button.on { border: 1px solid var(--leaf); border-radius: 999px; }
+:root[data-theme="ocean"] .tabs button.on { border: 1px solid var(--leaf); border-radius: 999px 8px 999px 8px; }
