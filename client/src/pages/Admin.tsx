@@ -887,24 +887,39 @@ function ProjectsTab() {
     }
   }
 
-  async function uploadMedia(file: File | undefined) {
-    if (!file) return;
-    const isVideo = file.type.startsWith("video/");
-    const imageCount = form.media.filter((item) => item.type === "image").length;
-    const videoCount = form.media.filter((item) => item.type === "video").length;
-    if ((isVideo && videoCount >= 1) || (!isVideo && imageCount >= 10)) {
-      setMsg(isVideo ? "A project can contain one video." : "A project can contain at most 10 images.");
+  async function uploadMedia(files: FileList | null) {
+    if (!files?.length) return;
+
+    const selected = Array.from(files);
+    const currentImages = form.media.filter((item) => item.type === "image").length;
+    const currentVideos = form.media.filter((item) => item.type === "video").length;
+    const selectedImages = selected.filter((file) => file.type.startsWith("image/"));
+    const selectedVideos = selected.filter((file) => file.type.startsWith("video/"));
+
+    if (currentVideos + selectedVideos.length > 1) {
+      setMsg("A project can contain only one video.");
       return;
     }
-    const data = new FormData();
-    data.append("media", file);
-    try {
-      const { url, type } = await api.post<{ url: string; type: "image" | "video" }>("/upload/media", data);
-      setForm((current) => ({ ...current, media: [...current.media, { url, type }] }));
-      setMsg(`${type === "video" ? "Video" : "Image"} added to the project`);
-    } catch (err) {
-      setMsg((err as Error).message);
+    if (currentImages + selectedImages.length > 10) {
+      setMsg("A project can contain at most 10 images.");
+      return;
     }
+
+    setMsg("Uploading project media...");
+    const uploaded: ProjectMediaForm[] = [];
+    for (const file of selected) {
+      const data = new FormData();
+      data.append("media", file);
+      try {
+        const { url, type } = await api.post<{ url: string; type: "image" | "video" }>("/upload/media", data);
+        uploaded.push({ url, type });
+      } catch (err) {
+        setMsg((err as Error).message);
+        return;
+      }
+    }
+    setForm((current) => ({ ...current, media: [...current.media, ...uploaded] }));
+    setMsg(`${uploaded.length} project media item${uploaded.length === 1 ? "" : "s"} added`);
   }
 
   async function save(e: FormEvent) {
@@ -976,9 +991,10 @@ function ProjectsTab() {
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+            multiple
             disabled={form.media.length >= 11}
             onChange={(e) => {
-              uploadMedia(e.target.files?.[0]);
+              void uploadMedia(e.target.files);
               e.currentTarget.value = "";
             }}
           />
