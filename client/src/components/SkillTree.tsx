@@ -151,14 +151,22 @@ export default function SkillTree({ skills, categories, selectedId, onSelect }: 
             <circle cx={x} cy={y} r={r + 4} className="node-focus" />
             <circle cx={x} cy={y} r={r} fill={selected ? "var(--deep)" : color} />
             {skill.icon && /^(https?:\/\/|\/)/i.test(skill.icon) ? (
-              <image
-                href={skill.icon}
-                x={x - r * 0.675}
-                y={y - r * 0.675}
-                width={r * 1.35}
-                height={r * 1.35}
-                preserveAspectRatio="xMidYMid meet"
-              />
+              <>
+                <defs>
+                  <clipPath id={`skill-logo-${skill.id}`}>
+                    <circle cx={x} cy={y} r={r} />
+                  </clipPath>
+                </defs>
+                <image
+                  href={skill.icon}
+                  x={x - r}
+                  y={y - r}
+                  width={r * 2}
+                  height={r * 2}
+                  preserveAspectRatio="xMidYMid slice"
+                  clipPath={`url(#skill-logo-${skill.id})`}
+                />
+              </>
             ) : skill.icon ? (
               <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={r * 0.85} fill="#fff">
                 {skill.icon}

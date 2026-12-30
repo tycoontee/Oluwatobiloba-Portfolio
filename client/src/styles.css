@@ -360,7 +360,7 @@ select {
 .visibility-status.is-hidden { background: #f0eef2; color: var(--muted); }
 .skill-logo-preview { display: flex; align-items: center; gap: 1rem; }
 .skill-logo-preview-circle { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
-.skill-logo-preview-circle img { width: 67.5%; height: 67.5%; object-fit: contain; }
+.skill-logo-preview-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .experience-forms, .experience-lists { display: grid; align-content: start; gap: 1.5rem; }
 .experience-form { padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .experience-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
