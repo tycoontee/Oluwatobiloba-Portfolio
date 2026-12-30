@@ -102,7 +102,7 @@ export default function App() {
           </NavLink>
           <NavLink to="/about">About</NavLink>
           <NavLink to="/projects">Projects</NavLink>
-          <a className="nav-contact" href={`mailto:${config.email}`}>Let’s talk <span aria-hidden="true">↗</span></a>
+          <a className="nav-contact" href={config.whatsapp} target="_blank" rel="noreferrer">Let’s talk <span aria-hidden="true">↗</span></a>
           <div className="theme-menu" ref={themeMenuRef}>
             <button
               className="theme-trigger"
