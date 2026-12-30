@@ -106,6 +106,8 @@ The checked-in [`render.yaml`](render.yaml) provisions the web service and Postg
 3. When prompted, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to your admin sign-in credentials.
 4. Set `CLIENT_ORIGIN` to the public URL Render assigns, for example `https://portfolio.onrender.com`. The URL can be entered after the first deploy, and the service can then be redeployed.
 
+If the frontend is deployed as a separate Render Static Site, set `VITE_API_URL` to the backend Web Service URL (for example `https://oluwatobiloba-portfolio.onrender.com`) in the frontend service's Environment settings, then clear the build cache and redeploy. The repository's `client/.env.production` also contains this portfolio's backend URL.
+
 The blueprint's free PostgreSQL database is temporary and expires. For a permanent portfolio, upgrade the database or use a persistent PostgreSQL provider.
 
 ### Manual Render setup
