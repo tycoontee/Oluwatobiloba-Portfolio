@@ -99,7 +99,18 @@ portfolio/
 
 ### Deploy to Render
 
-The Render setup below runs the API and built website in one web service, with PostgreSQL for data. Local development continues to use SQLite.
+The checked-in [`render.yaml`](render.yaml) provisions the web service and PostgreSQL database. It runs the API and built website in one web service; local development continues to use SQLite.
+
+1. Push the project to GitHub.
+2. In Render, choose **New > Blueprint**, connect the repository, and apply the blueprint.
+3. When prompted, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to your admin sign-in credentials.
+4. Set `CLIENT_ORIGIN` to the public URL Render assigns, for example `https://portfolio.onrender.com`. The URL can be entered after the first deploy, and the service can then be redeployed.
+
+The blueprint's free PostgreSQL database is temporary and expires. For a permanent portfolio, upgrade the database or use a persistent PostgreSQL provider.
+
+### Manual Render setup
+
+Use this setup if you are not using the Blueprint.
 
 1. Push the project to a GitHub repository. In Render, create a **PostgreSQL** database and a **Web Service** from that repository. Put both in the same region.
 2. Set the Web Service's **Root Directory** to the repository root. Use these commands:

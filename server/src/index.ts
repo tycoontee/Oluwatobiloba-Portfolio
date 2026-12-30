@@ -26,7 +26,17 @@ fs.mkdirSync(uploadDir, { recursive: true });
 
 const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      const configuredOrigin = process.env.CLIENT_ORIGIN;
+      if (!configuredOrigin || !origin || origin === configuredOrigin) {
+        return callback(null, true);
+      }
+      callback(new Error("Origin is not allowed"));
+    },
+  }),
+);
 app.use(express.json({ limit: "100kb" }));
 app.use("/uploads", express.static(uploadDir));
 
