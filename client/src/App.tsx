@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { config } from "./config";
 import Home from "./pages/Home";
@@ -5,7 +6,45 @@ import About from "./pages/About";
 import Projects from "./pages/Projects";
 import Admin from "./pages/Admin";
 
+const themes = [
+  { id: "light", label: "Light", icon: "☀" },
+  { id: "dark", label: "Dark", icon: "☾" },
+  { id: "forest", label: "Forest", icon: "♣" },
+  { id: "ocean", label: "Ocean", icon: "≈" },
+] as const;
+
+type Theme = (typeof themes)[number]["id"];
+
+function getInitialTheme(): Theme {
+  const saved = localStorage.getItem("portfolio-theme");
+  return themes.some((theme) => theme.id === saved) ? (saved as Theme) : "light";
+}
+
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [themesOpen, setThemesOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("portfolio-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const closeMenu = (event: MouseEvent) => {
+      if (!themeMenuRef.current?.contains(event.target as Node)) setThemesOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setThemesOpen(false);
+    };
+    document.addEventListener("mousedown", closeMenu);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeMenu);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
   return (
     <>
       <header className="site-header">
@@ -25,6 +64,40 @@ export default function App() {
           <NavLink to="/about">About</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <a className="nav-contact" href={`mailto:${config.email}`}>Let’s talk <span aria-hidden="true">↗</span></a>
+          <div className="theme-menu" ref={themeMenuRef}>
+            <button
+              className="theme-trigger"
+              type="button"
+              aria-label="Choose website theme"
+              aria-haspopup="menu"
+              aria-expanded={themesOpen}
+              onClick={() => setThemesOpen((open) => !open)}
+            >
+              <span aria-hidden="true">◐</span>
+            </button>
+            {themesOpen && (
+              <div className="theme-popover" role="menu" aria-label="Website themes">
+                <span className="theme-popover-title">Themes</span>
+                {themes.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={theme === option.id}
+                    className={theme === option.id ? "theme-option active" : "theme-option"}
+                    onClick={() => {
+                      setTheme(option.id);
+                      setThemesOpen(false);
+                    }}
+                  >
+                    <span aria-hidden="true">{option.icon}</span>
+                    {option.label}
+                    {theme === option.id && <span aria-hidden="true" className="theme-check">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
       </header>
 
