@@ -20,6 +20,44 @@ function getInitialTheme(): Theme {
   return themes.some((theme) => theme.id === saved) ? (saved as Theme) : "light";
 }
 
+function NewYearDecor() {
+  const confetti = Array.from({ length: 22 }, (_, index) => ({
+    left: `${(index * 47) % 101}%`,
+    delay: `${-(index % 9) * 0.7}s`,
+    duration: `${7 + (index % 5)}s`,
+    color: ["#ffb84d", "#ff6b81", "#7866ed", "#65d6ad", "#f7e7a9"][index % 5],
+  }));
+
+  return (
+    <div className="new-year-decor" aria-hidden="true">
+      <div className="year-message">
+        <span>Happy New Year</span>
+        <strong>2027</strong>
+      </div>
+      <div className="new-year-stars">
+        <span>✦</span>
+        <span>✧</span>
+        <span>✦</span>
+        <span>✧</span>
+      </div>
+      <div className="firework firework-one" />
+      <div className="firework firework-two" />
+      {confetti.map((piece, index) => (
+        <span
+          key={index}
+          className="new-year-confetti"
+          style={{
+            left: piece.left,
+            animationDelay: piece.delay,
+            animationDuration: piece.duration,
+            backgroundColor: piece.color,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [themesOpen, setThemesOpen] = useState(false);
@@ -47,6 +85,7 @@ export default function App() {
 
   return (
     <>
+      <NewYearDecor />
       <header className="site-header">
         <NavLink to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">

@@ -504,6 +504,7 @@ select {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .hero-role { animation: none !important; opacity: 0; transform: none; }
   .hero-role:first-child { opacity: 1; }
+  .new-year-decor { display: none; }
 }
 
 .theme-menu { position: relative; display: flex; align-items: center; }
@@ -771,7 +772,109 @@ select {
   border-color: rgba(36,152,174,.35);
 }
 
+.new-year-decor {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.year-message {
+  position: absolute;
+  right: clamp(.8rem, 3vw, 2.5rem);
+  bottom: clamp(.8rem, 3vw, 2.5rem);
+  display: grid;
+  justify-items: center;
+  padding: .7rem .95rem;
+  border: 1px solid rgba(255,200,107,.5);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(116,20,34,.88), rgba(20,43,31,.9));
+  color: #fff;
+  box-shadow: 0 16px 45px rgba(13,42,25,.28);
+  animation: year-glow 2.2s ease-in-out infinite alternate, year-bounce 3.6s ease-in-out infinite;
+  backdrop-filter: blur(10px);
+}
+.year-message span {
+  color: #ffe49a;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.year-message strong {
+  color: #fff;
+  font: 700 clamp(1.35rem, 3vw, 2.2rem)/1 var(--font-display);
+  letter-spacing: -.04em;
+  text-shadow: 0 0 18px rgba(255,200,107,.55);
+}
+.new-year-stars {
+  position: absolute;
+  inset: 0;
+  color: #ffc86b;
+  font-size: clamp(.7rem, 1.4vw, 1.1rem);
+  opacity: .65;
+}
+.new-year-stars span {
+  position: absolute;
+  animation: new-year-twinkle 2.8s ease-in-out infinite alternate;
+}
+.new-year-stars span:nth-child(1) { top: 18%; left: 6%; }
+.new-year-stars span:nth-child(2) { top: 8%; right: 17%; animation-delay: -.8s; }
+.new-year-stars span:nth-child(3) { top: 54%; right: 4%; animation-delay: -1.6s; }
+.new-year-stars span:nth-child(4) { bottom: 12%; left: 11%; animation-delay: -2.2s; }
+.new-year-confetti {
+  position: absolute;
+  top: -1.5rem;
+  width: .45rem;
+  height: .75rem;
+  border-radius: 2px;
+  opacity: .72;
+  animation-name: new-year-confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.new-year-confetti:nth-child(2n) { width: .28rem; height: .28rem; border-radius: 50%; }
+.new-year-confetti:nth-child(3n) { transform: rotate(45deg); }
+.firework {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd56f;
+  box-shadow:
+    0 -34px #ffd56f, 0 34px #ff6b81,
+    34px 0 #65d6ad, -34px 0 #7866ed,
+    24px 24px #f7e7a9, -24px -24px #ff6b81,
+    24px -24px #65d6ad, -24px 24px #7866ed;
+  opacity: 0;
+  animation: new-year-firework 6s ease-out infinite;
+}
+.firework-one { top: 14%; right: 7%; }
+.firework-two { top: 34%; left: 4%; animation-delay: -3s; transform: scale(.7); }
+@keyframes new-year-confetti-fall {
+  0% { translate: 0 -10vh; rotate: 0deg; }
+  100% { translate: 3.5vw 110vh; rotate: 540deg; }
+}
+@keyframes new-year-firework {
+  0%, 20%, 100% { opacity: 0; scale: .15; }
+  28% { opacity: .9; scale: 1; }
+  38% { opacity: 0; scale: 1.45; }
+}
+@keyframes new-year-twinkle {
+  from { opacity: .25; transform: scale(.75) rotate(0deg); }
+  to { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+@keyframes year-glow {
+  from { filter: drop-shadow(0 0 3px rgba(255,200,107,.25)); }
+  to { filter: drop-shadow(0 0 12px rgba(255,200,107,.65)); }
+}
+@keyframes year-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.025); }
+}
+
 @media (max-width: 520px) {
   .theme-trigger { width: 2.1rem; height: 2.1rem; }
   .theme-popover { right: -.25rem; }
+  .year-message { bottom: 1rem; right: 1rem; }
 }
