@@ -337,6 +337,18 @@ nav a.nav-contact:hover { border-color: var(--leaf); color: var(--leaf); }
 .project-media-button video { display: block; transition: transform .25s ease; }
 .project-media-button:hover img,
 .project-media-button:hover video { transform: scale(1.025); }
+.project-show-media {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: .55rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--leaf);
+  font: 600 .82rem var(--font-body);
+  cursor: pointer;
+}
+.project-show-media:hover { border-color: var(--leaf); }
 .video-play {
   position: absolute;
   top: 50%;

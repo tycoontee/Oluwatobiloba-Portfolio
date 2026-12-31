@@ -10,6 +10,7 @@ export default function Projects() {
   const [error, setError] = useState("");
   const [viewer, setViewer] = useState<MediaViewer | null>(null);
   const [activeProject, setActiveProject] = useState(0);
+  const [expandedMedia, setExpandedMedia] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     api.get<Project[]>("/projects").then(setProjects).catch((e: Error) => setError(e.message));
@@ -78,7 +79,7 @@ export default function Projects() {
             <div className="project-visual">
               {p.media && p.media.length > 0 ? (
                 <div className="project-gallery">
-                  {p.media.map((item, index) => item.type === "video" ? (
+                  {p.media.slice(0, expandedMedia[p.id] ? p.media.length : 1).map((item, index) => item.type === "video" ? (
                     <button
                       type="button"
                       key={item.id}
@@ -100,6 +101,16 @@ export default function Projects() {
                       <img src={item.url} alt={`${p.title} gallery ${index + 1}`} loading="lazy" />
                     </button>
                   ))}
+                  {p.media.length > 1 && (
+                    <button
+                      type="button"
+                      className="project-show-media"
+                      aria-expanded={!!expandedMedia[p.id]}
+                      onClick={() => setExpandedMedia((current) => ({ ...current, [p.id]: !current[p.id] }))}
+                    >
+                      {expandedMedia[p.id] ? "Show less" : `Show ${p.media.length - 1} more`}
+                    </button>
+                  )}
                 </div>
               ) : p.imageUrl ? (
                 <button type="button" className="project-media-button" aria-label={`Open screenshot for ${p.title}`} onClick={() => setViewer({ projectTitle: p.title, items: [{ id: 0, url: p.imageUrl!, type: "image" }], index: 0 })}>
