@@ -89,10 +89,11 @@ model ProjectMedia {
   projectId Int
   url       String
   type      String
+  position  Int      @default(0)
   createdAt DateTime @default(now())
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  @@index([projectId, createdAt])
+  @@index([projectId, position])
 }
 
 model ProjectSkill {

@@ -321,6 +321,29 @@ nav a.nav-contact:hover { border-color: var(--leaf); color: var(--leaf); }
 .project-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .project-gallery img,
 .project-gallery video { width: 100%; min-width: 0; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; object-fit: cover; background: #111318; }
+.project > .project-visual:first-child {
+  width: 100%;
+  min-height: 0;
+  align-self: stretch;
+}
+.project > .project-visual:first-child > .project-gallery,
+.project > .project-visual:first-child > .project-media-button {
+  height: 100%;
+  min-height: 260px;
+}
+.project > .project-visual:first-child > .project-gallery {
+  grid-template-columns: 1fr;
+}
+.project > .project-visual:first-child .project-gallery > .project-media-button {
+  min-height: 260px;
+}
+.project > .project-visual:first-child .project-gallery > .project-media-button img,
+.project > .project-visual:first-child .project-gallery > .project-media-button video {
+  width: 100%;
+  height: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
 .project-gallery > :only-child { grid-column: 1 / -1; }
 .project-media-button {
   position: relative;
@@ -407,6 +430,8 @@ nav a.nav-contact:hover { border-color: var(--leaf); color: var(--leaf); }
 .project-media-preview { display: grid; gap: .35rem; padding: .55rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .project-media-preview img,
 .project-media-preview video { width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; object-fit: cover; background: #111318; }
+.project-media-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; }
+.project-media-preview-actions .badge { margin-left: 0; }
 .project-carousel {
   position: relative;
   min-width: 0;

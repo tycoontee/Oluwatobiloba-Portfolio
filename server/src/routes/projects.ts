@@ -14,6 +14,7 @@ const projectSchema = z.object({
   media: z.array(z.object({
     url: z.string().max(300),
     type: z.enum(["image", "video"]),
+    position: z.number().int().min(0).optional(),
   })).max(11, "A project can have at most 10 images and 1 video").refine(
     (media) => media.filter((item) => item.type === "image").length <= 10 &&
       media.filter((item) => item.type === "video").length <= 1,
@@ -26,14 +27,14 @@ const projectSchema = z.object({
 
 const include = {
   skills: { include: { skill: { select: { id: true, name: true, icon: true } } } },
-  media: { orderBy: { createdAt: "asc" as const } },
+  media: { orderBy: [{ position: "asc" as const }, { createdAt: "asc" as const }] },
 };
 const publicInclude = async () => ({
   skills: {
     where: { skill: await publicSkillFilter() },
     include: { skill: { select: { id: true, name: true, icon: true } } },
   },
-  media: { orderBy: { createdAt: "asc" as const } },
+  media: { orderBy: [{ position: "asc" as const }, { createdAt: "asc" as const }] },
 });
 
 const flatten = <T extends { skills: { skill: unknown }[] }>(p: T) => ({ ...p, skills: p.skills.map((s) => s.skill) });
@@ -75,7 +76,7 @@ router.post("/", requireAdmin, async (req, res) => {
 
   const { skillIds, media = [], ...data } = parsed.data;
   const project = await prisma.project.create({
-    data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) }, media: { create: media } },
+    data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) }, media: { create: media.map((item, position) => ({ ...item, position: item.position ?? position })) } },
     include,
   });
   res.status(201).json(flatten(project));
@@ -94,7 +95,7 @@ router.put("/:id", requireAdmin, async (req, res) => {
       prisma.projectMedia.deleteMany({ where: { projectId: id } }),
       prisma.project.update({
         where: { id },
-        data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) }, media: { create: media } },
+        data: { ...data, skills: { create: skillIds.map((skillId) => ({ skillId })) }, media: { create: media.map((item, position) => ({ ...item, position: item.position ?? position })) } },
         include,
       }),
     ]);

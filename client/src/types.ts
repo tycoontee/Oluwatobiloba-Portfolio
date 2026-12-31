@@ -77,7 +77,7 @@ export interface Project {
   title: string;
   description: string;
   imageUrl?: string | null;
-  media?: { id: number; url: string; type: "image" | "video" }[];
+  media?: { id: number; url: string; type: "image" | "video"; position?: number }[];
   liveUrl?: string | null;
   repoUrl?: string | null;
   createdAt: string;

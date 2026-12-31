@@ -915,7 +915,7 @@ function ResumeTab() {
 }
 
 /* ---------- Projects ---------- */
-type ProjectMediaForm = { url: string; type: "image" | "video" };
+type ProjectMediaForm = { url: string; type: "image" | "video"; position?: number };
 const emptyProject = { title: "", description: "", imageUrl: "", media: [] as ProjectMediaForm[], liveUrl: "", repoUrl: "", skillIds: [] as number[] };
 
 function ProjectsTab() {
@@ -979,11 +979,27 @@ function ProjectsTab() {
     setMsg(`${uploaded.length} project media item${uploaded.length === 1 ? "" : "s"} added`);
   }
 
+  function moveMedia(index: number, direction: -1 | 1) {
+    setForm((current) => {
+      const destination = index + direction;
+      if (destination < 0 || destination >= current.media.length) return current;
+      const media = [...current.media];
+      [media[index], media[destination]] = [media[destination], media[index]];
+      return { ...current, media };
+    });
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault();
     setMsg("");
     const orNull = (v: string) => v.trim() || null;
-    const body = { ...form, imageUrl: orNull(form.imageUrl), liveUrl: orNull(form.liveUrl), repoUrl: orNull(form.repoUrl) };
+    const body = {
+      ...form,
+      media: form.media.map((item, position) => ({ ...item, position })),
+      imageUrl: orNull(form.imageUrl),
+      liveUrl: orNull(form.liveUrl),
+      repoUrl: orNull(form.repoUrl),
+    };
     try {
       if (editId) await api.put(`/projects/${editId}`, body);
       else await api.post("/projects", body);
@@ -1066,13 +1082,12 @@ function ProjectsTab() {
                 ) : (
                   <img src={item.url} alt={`Project gallery item ${index + 1}`} />
                 )}
-                <button
-                  type="button"
-                  className="link-btn danger"
-                  onClick={() => setForm((current) => ({ ...current, media: current.media.filter((_, itemIndex) => itemIndex !== index) }))}
-                >
-                  Remove
-                </button>
+                <div className="project-media-preview-actions">
+                  <button type="button" className="link-btn" disabled={index === 0} onClick={() => moveMedia(index, -1)}>Move earlier</button>
+                  {index === 0 && <span className="badge">Cover</span>}
+                  <button type="button" className="link-btn" disabled={index === form.media.length - 1} onClick={() => moveMedia(index, 1)}>Move later</button>
+                  <button type="button" className="link-btn danger" onClick={() => setForm((current) => ({ ...current, media: current.media.filter((_, itemIndex) => itemIndex !== index) }))}>Remove</button>
+                </div>
               </div>
             ))}
           </div>
