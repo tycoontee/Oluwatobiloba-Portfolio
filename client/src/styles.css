@@ -1406,7 +1406,11 @@ body { padding-top: 4.25rem; }
 
 @media (max-width: 800px) {
   .site-header {
-    position: sticky;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
     flex-wrap: wrap;
     gap: .65rem;
   }
@@ -1563,4 +1567,103 @@ body { padding-top: 4.25rem; }
   .year-message strong {
     font-size: 1.25rem;
   }
+}
+
+/* Small-screen usability: every CTA and form control stays reachable. */
+a, button, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+.btn, .theme-trigger, .project-carousel-arrow, .project-show-media, .theme-option {
+  min-height: 44px;
+}
+.project-carousel-arrow { min-width: 44px; }
+.theme-trigger { min-height: 44px; min-width: 44px; }
+.theme-option { min-height: 44px; }
+.project-carousel-controls p { margin: 0; }
+.project-carousel-controls { gap: .65rem; }
+.project-carousel-item { width: 100%; }
+.project-gallery, .project-media-previews { width: 100%; }
+.project-gallery img, .project-gallery video,
+.project-media-preview img, .project-media-preview video { max-width: 100%; }
+.project-media-preview-actions { width: 100%; }
+.project-media-preview-actions button { min-height: 44px; }
+.links a, .company-link, .about-socials a { min-height: 44px; align-items: center; }
+.links a, .company-link { display: inline-flex; }
+.about-socials a { display: inline-flex; }
+.tabs { max-width: 100%; overflow-x: auto; }
+.tabs button { flex: 0 0 auto; min-height: 44px; }
+.admin-list > li { min-width: 0; }
+.admin-list > li > div { min-width: 0; }
+.admin-list button { min-height: 44px; }
+.chip { min-height: 44px; display: inline-flex; align-items: center; }
+.rating-input button { min-width: 44px; min-height: 44px; }
+.milestone-head button, .milestone-editor button { min-height: 44px; }
+.project-carousel-dots button { min-width: 44px; min-height: 44px; width: 44px; height: 44px; border-radius: 50%; background: transparent; }
+.project-carousel-dots button::before { content: ""; display: block; width: .55rem; height: .55rem; margin: auto; border-radius: 50%; background: var(--line); }
+.project-carousel-dots button.active { width: 44px; background: transparent; }
+.project-carousel-dots button.active::before { width: 1.35rem; border-radius: 999px; background: var(--leaf); }
+.project-carousel-dots { gap: .15rem; }
+
+@media (max-width: 800px) {
+  .page { max-width: 100%; }
+  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-actions .btn { width: 100%; }
+  .about-portrait-wrap { width: min(72%, 390px); }
+  .about-focus, .about-cv, .company-tree-root, .timeline-intro,
+  .project-carousel-controls, .footer-identity, .footer-links { max-width: 100%; }
+  .about-cv .btn { width: 100%; }
+  .project-carousel-controls { grid-template-columns: 44px 1fr 44px; }
+  .project-carousel-dots { flex-wrap: wrap; }
+  .stats-strip { overflow: hidden; }
+  .stats-strip > div { min-width: 0; }
+  .strength-grid { min-width: 0; }
+  .experience-lists, .experience-forms { min-width: 0; }
+  .admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-head { flex-wrap: wrap; }
+  .admin-list > li { align-items: flex-start; }
+}
+
+@media (max-width: 520px) {
+  .site-header { gap: .45rem; }
+  .site-header nav { gap: .35rem; }
+  .site-header nav a { font-size: .68rem; }
+  .site-header nav a.nav-contact { padding: .35rem .45rem; }
+  .theme-trigger { width: 44px; height: 44px; }
+  .hero-actions { grid-template-columns: 1fr; }
+  .hero-actions .btn { min-height: 48px; }
+  .hero-art { min-height: 230px; }
+  .floating-card { max-width: 48%; font-size: .68rem; }
+  .stats-strip { padding: 1.2rem 0; }
+  .stats-strip strong { font-size: .95rem; }
+  .stats-strip span:not(.stats-divider) { font-size: .58rem; }
+  .project-carousel-controls { margin-bottom: .85rem; }
+  .project-carousel-arrow { width: 44px; height: 44px; }
+  .project-carousel-controls p { font-size: .75rem; }
+  .project-carousel-dots button { width: 44px; height: 44px; }
+  .project-media-preview-actions { align-items: stretch; flex-direction: column; }
+  .project-media-preview-actions button { width: 100%; }
+  .about-portrait-wrap { width: 88%; }
+  .about-caption { right: -.35rem; bottom: 2.25rem; max-width: 78%; }
+  .about-chips, .links { gap: .45rem; }
+  .about-chips .chip { flex: 1 1 auto; justify-content: center; }
+  .links { flex-direction: column; align-items: stretch; }
+  .links a { width: 100%; justify-content: center; }
+  .company-card-heading { flex-direction: column; }
+  .company-current { align-self: flex-start; }
+  .footer-links { align-items: stretch; }
+  .footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+  .admin-list > li { flex-direction: column; }
+  .admin-list > li > .row { width: 100%; flex-wrap: wrap; }
+  .admin-list > li > .row button { flex: 1 1 auto; }
+  .tabs button { min-height: 44px; }
+  .theme-popover { top: 4.45rem; width: min(12.5rem, calc(100vw - 1.5rem)); }
+  .media-lightbox-close { min-width: 44px; min-height: 44px; }
+  .media-lightbox-prev, .media-lightbox-next { min-width: 44px; min-height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .site-header nav a { font-size: .62rem; }
+  .brand-name strong { font-size: .9rem; }
+  .brand-mark { width: 1.9rem; height: 1.9rem; }
+  .theme-trigger { width: 44px; height: 44px; }
+  .stats-strip span:not(.stats-divider) { max-width: 6ch; }
+  .project-carousel-controls p { font-size: .68rem; }
 }
