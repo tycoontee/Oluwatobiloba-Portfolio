@@ -113,7 +113,7 @@ export default function Home() {
       </section>
 
       {error && <p className="error page-message">{error}</p>}
-      {!skills && !error && <p className="muted page-message">Loading your skill atlas…</p>}
+      {!skills && !error && <p className="muted page-message">Loading My skill atlas…</p>}
 
       {skills && categories && (
         <div className="stats-strip" aria-label="Portfolio overview">
