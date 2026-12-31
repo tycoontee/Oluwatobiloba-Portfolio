@@ -539,6 +539,7 @@ function ExperienceTab() {
   const [editCompanyId, setEditCompanyId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [savingIndustry, setSavingIndustry] = useState(false);
 
   async function load() {
     const [nextIndustries, nextCompanies] = await Promise.all([
@@ -555,16 +556,24 @@ function ExperienceTab() {
 
   async function saveIndustry(e: FormEvent) {
     e.preventDefault();
+    const name = industryName.trim();
+    if (!name) {
+      setMessage("Enter an industry name");
+      return;
+    }
     setMessage("");
     try {
-      if (editIndustryId) await api.put(`/industries/${editIndustryId}`, { name: industryName });
-      else await api.post("/industries", { name: industryName });
+      setSavingIndustry(true);
+      if (editIndustryId) await api.put(`/industries/${editIndustryId}`, { name });
+      else await api.post("/industries", { name });
       setIndustryName("");
       setEditIndustryId(null);
       setMessage(editIndustryId ? "Industry updated" : "Industry added");
       await load();
     } catch (err) {
       setMessage((err as Error).message);
+    } finally {
+      setSavingIndustry(false);
     }
   }
 
@@ -667,7 +676,7 @@ function ExperienceTab() {
             <input value={industryName} onChange={(e) => setIndustryName(e.target.value)} maxLength={60} required placeholder="e.g. Information Technology" />
           </label>
           <div className="row">
-            <button className="btn">{editIndustryId ? "Save industry" : "Add industry"}</button>
+            <button className="btn" disabled={savingIndustry}>{savingIndustry ? "Saving..." : editIndustryId ? "Save industry" : "Add industry"}</button>
             {editIndustryId && (
               <button type="button" className="link-btn" onClick={() => { setEditIndustryId(null); setIndustryName(""); }}>
                 Cancel

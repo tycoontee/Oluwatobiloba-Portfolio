@@ -111,6 +111,7 @@ export default function App() {
               aria-haspopup="menu"
               aria-expanded={themesOpen}
               onClick={() => setThemesOpen((open) => !open)}
+              onPointerDown={(event) => event.stopPropagation()}
             >
               <span aria-hidden="true">◐</span>
             </button>

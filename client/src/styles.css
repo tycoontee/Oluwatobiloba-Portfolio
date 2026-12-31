@@ -1304,10 +1304,9 @@ input, textarea, select, button { max-width: 100%; }
   .site-header nav {
     width: 100%;
     justify-content: space-between;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    overflow: visible;
   }
-  .site-header nav::-webkit-scrollbar { display: none; }
   .site-header nav a { white-space: nowrap; }
   .theme-menu { flex: 0 0 auto; }
   .hero-actions { width: 100%; }
@@ -1325,6 +1324,8 @@ input, textarea, select, button { max-width: 100%; }
   .brand-name small { display: none; }
   .site-header nav {
     gap: .55rem;
+    flex-wrap: nowrap;
+    overflow: visible;
   }
   .site-header nav a {
     font-size: .72rem;
@@ -1333,6 +1334,11 @@ input, textarea, select, button { max-width: 100%; }
     padding: .4rem .55rem;
   }
   .theme-trigger { width: 2rem; height: 2rem; }
+  .theme-popover {
+    position: fixed;
+    top: 4.15rem;
+    right: .75rem;
+  }
   .page {
     padding: .75rem;
   }
