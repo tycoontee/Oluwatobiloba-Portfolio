@@ -138,7 +138,7 @@ Use this setup if you are not using the Blueprint.
    | `ADMIN_PASSWORD` | A unique, strong password for the admin account |
    | `CLIENT_ORIGIN` | Your deployed service URL, e.g. `https://your-service.onrender.com` |
    | `UPLOAD_DIR` | `/var/data/uploads` when using a disk; otherwise `uploads` (uploads will not persist without a disk) |
-4. If you need uploaded logos, project images, or a CV to survive deploys, attach a **persistent disk** to the Web Service mounted at `/var/data`. Render disks require a paid web-service instance. Without a disk, uploaded files can disappear when the service restarts or deploys.
+4. The free Blueprint does not include persistent storage. To retain uploads across deploys/restarts, upgrade the Web Service to a paid instance, add a Render disk mounted at `/var/data`, and set `UPLOAD_DIR=/var/data/uploads`. Without a disk, uploaded files can disappear whenever the service restarts or deploys.
 5. Deploy. The start command creates/updates the PostgreSQL tables before starting the server. Open the service URL, check `/api/health`, then sign in at `/admin`.
 
 Render's free PostgreSQL databases are temporary and expire; choose a durable database plan or a PostgreSQL provider with suitable persistence for a live portfolio. The existing local SQLite database is not automatically copied to PostgreSQL. If it contains content you want to keep, export/migrate it before switching visitors to the deployed site. The production database schema is `server/prisma/schema.prisma`; local setup uses `server/prisma/schema.sqlite.prisma`.
