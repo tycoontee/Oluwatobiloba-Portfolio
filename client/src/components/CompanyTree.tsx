@@ -56,6 +56,11 @@ export default function CompanyTree({ industries, companies }: Props) {
                           </div>
                           {company.role && <p className="company-role">{company.role}</p>}
                           {company.location && <p className="company-location">⌖ {company.location}</p>}
+                          {(company.locationType || company.employmentType) && (
+                            <p className="company-type">
+                              {[company.locationType, company.employmentType].filter(Boolean).join(" · ")}
+                            </p>
+                          )}
                           <p className="company-period">{dateRange(company)}</p>
                           {company.description && <p className="company-description">{company.description}</p>}
                           {company.websiteUrl && (

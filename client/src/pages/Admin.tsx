@@ -505,6 +505,8 @@ interface CompanyForm {
   industryId: number | "";
   role: string;
   location: string;
+  locationType: "" | "On-site" | "Hybrid" | "Remote";
+  employmentType: "" | "Full-time" | "Part-time" | "Self-employed" | "Freelance" | "Contract" | "Internship" | "Apprenticeship" | "Volunteer" | "Seasonal";
   description: string;
   websiteUrl: string;
   logoUrl: string;
@@ -518,6 +520,8 @@ const emptyCompany = (): CompanyForm => ({
   industryId: "",
   role: "",
   location: "",
+  locationType: "",
+  employmentType: "",
   description: "",
   websiteUrl: "",
   logoUrl: "",
@@ -585,6 +589,8 @@ function ExperienceTab() {
       industryId: Number(companyForm.industryId),
       role: companyForm.role.trim() || null,
       location: companyForm.location.trim() || null,
+      locationType: companyForm.locationType || null,
+      employmentType: companyForm.employmentType || null,
       description: companyForm.description.trim() || null,
       websiteUrl: companyForm.websiteUrl.trim() || null,
       logoUrl: companyForm.logoUrl.trim() || null,
@@ -627,6 +633,8 @@ function ExperienceTab() {
       industryId: company.industryId,
       role: company.role ?? "",
       location: company.location ?? "",
+      locationType: company.locationType ?? "",
+      employmentType: company.employmentType ?? "",
       description: company.description ?? "",
       websiteUrl: company.websiteUrl ?? "",
       logoUrl: company.logoUrl ?? "",
@@ -688,6 +696,24 @@ function ExperienceTab() {
           <label>
             Location (optional)
             <input value={companyForm.location} onChange={(e) => setCompanyForm({ ...companyForm, location: e.target.value })} maxLength={150} placeholder="e.g. Lagos, Nigeria" />
+          </label>
+          <label>
+            Location type
+            <select value={companyForm.locationType} onChange={(e) => setCompanyForm({ ...companyForm, locationType: e.target.value as CompanyForm["locationType"] })}>
+              <option value="">Choose location type</option>
+              <option value="On-site">On-site</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </label>
+          <label>
+            Employment type
+            <select value={companyForm.employmentType} onChange={(e) => setCompanyForm({ ...companyForm, employmentType: e.target.value as CompanyForm["employmentType"] })}>
+              <option value="">Choose employment type</option>
+              {(["Full-time", "Part-time", "Self-employed", "Freelance", "Contract", "Internship", "Apprenticeship", "Volunteer", "Seasonal"] as const).map((type) => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
           </label>
           <label>
             Website <span className="muted">(optional)</span>

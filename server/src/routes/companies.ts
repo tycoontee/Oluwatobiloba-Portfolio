@@ -10,6 +10,8 @@ const companySchema = z.object({
   industryId: z.number().int().positive(),
   role: z.string().trim().max(100).nullable().optional(),
   location: z.string().trim().max(150).nullable().optional(),
+  locationType: z.enum(["On-site", "Hybrid", "Remote"]).nullable().optional(),
+  employmentType: z.enum(["Full-time", "Part-time", "Self-employed", "Freelance", "Contract", "Internship", "Apprenticeship", "Volunteer", "Seasonal"]).nullable().optional(),
   description: z.string().trim().max(600).nullable().optional(),
   websiteUrl: z.string().url("Website must be a full URL").nullable().optional(),
   logoUrl: z.string().max(300).nullable().optional(),

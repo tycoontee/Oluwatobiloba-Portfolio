@@ -511,6 +511,7 @@ select {
 .company-current.is-past { background: #f0eef2; color: var(--muted); }
 .company-role { margin-top: .3rem; color: var(--deep); font-size: .82rem; font-weight: 600; }
 .company-location { margin-top: .25rem; color: var(--muted); font-size: .76rem; }
+.company-type { margin-top: .25rem; color: var(--leaf); font-size: .72rem; font-weight: 600; }
 .company-period { margin-top: .3rem; color: var(--muted); font-size: .72rem; }
 .company-description { margin-top: .6rem; color: var(--muted); font-size: .82rem; line-height: 1.6; }
 .company-link { display: inline-flex; gap: .3rem; margin-top: .7rem; font-size: .78rem; font-weight: 600; text-decoration: none; }
@@ -1280,3 +1281,171 @@ select {
 :root[data-theme="dark"] .tabs button.on { border-bottom-width: 4px; }
 :root[data-theme="forest"] .tabs button.on { border: 1px solid var(--leaf); border-radius: 999px; }
 :root[data-theme="ocean"] .tabs button.on { border: 1px solid var(--leaf); border-radius: 999px 8px 999px 8px; }
+
+/* Cross-device fit and overflow protection */
+html, body, #root { min-width: 320px; max-width: 100%; overflow-x: hidden; }
+img, svg, video, canvas { max-width: 100%; }
+input, textarea, select, button { max-width: 100%; }
+.site-header, .site-footer, .page, main { min-width: 0; }
+.brand, nav, .brand-name, .footer-identity, .footer-links { min-width: 0; }
+.brand-name strong, .footer-identity > span:last-child { overflow-wrap: anywhere; }
+.project, .project-visual, .skill-map-wrap, .panel, .skill-intro, .about-hero, .about-focus,
+.about-cv, .company-industry, .experience-form, .resume-admin { min-width: 0; }
+.tree { display: block; width: 100%; height: auto; }
+.project-gallery, .project-media-previews { min-width: 0; }
+.project-gallery video, .project-gallery img { min-width: 0; }
+
+@media (max-width: 800px) {
+  .site-header {
+    position: sticky;
+    flex-wrap: wrap;
+    gap: .65rem;
+  }
+  .site-header nav {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-header nav a { white-space: nowrap; }
+  .theme-menu { flex: 0 0 auto; }
+  .hero-actions { width: 100%; }
+  .hero-actions .btn { min-width: 0; }
+  .project-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .media-lightbox-prev { left: .65rem; }
+  .media-lightbox-next { right: .65rem; }
+}
+
+@media (max-width: 520px) {
+  .site-header {
+    margin: 0;
+    padding: .65rem .75rem;
+  }
+  .brand-name small { display: none; }
+  .site-header nav {
+    gap: .55rem;
+  }
+  .site-header nav a {
+    font-size: .72rem;
+  }
+  .site-header nav a.nav-contact {
+    padding: .4rem .55rem;
+  }
+  .theme-trigger { width: 2rem; height: 2rem; }
+  .page {
+    padding: .75rem;
+  }
+  .home-hero {
+    padding: 1.35rem;
+  }
+  .home-hero h1 {
+    font-size: clamp(2.15rem, 12vw, 3.25rem);
+  }
+  .hero-description {
+    font-size: .95rem;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+  .hero-art {
+    min-height: 250px;
+  }
+  .hero-glow {
+    width: 210px;
+  }
+  .hero-monogram {
+    width: 180px;
+    font-size: 4.5rem;
+  }
+  .floating-card {
+    max-width: 45%;
+  }
+  .floating-card-top {
+    right: -0.25rem;
+  }
+  .floating-card-bottom {
+    left: -0.25rem;
+  }
+  .stats-strip {
+    gap: .35rem;
+  }
+  .stats-strip strong {
+    font-size: 1.05rem;
+  }
+  .skill-map-wrap {
+    padding: .25rem;
+  }
+  .section-heading {
+    padding-inline: .25rem;
+  }
+  .project {
+    padding: .85rem;
+  }
+  .project-gallery,
+  .project-media-previews {
+    grid-template-columns: 1fr;
+  }
+  .project-gallery > :only-child {
+    grid-column: auto;
+  }
+  .media-lightbox {
+    padding: .5rem;
+  }
+  .media-lightbox-content {
+    width: 100%;
+  }
+  .media-lightbox-content img,
+  .media-lightbox-content video {
+    max-height: 78vh;
+  }
+  .media-lightbox-prev,
+  .media-lightbox-next {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .media-lightbox-close {
+    top: .65rem;
+    right: .65rem;
+  }
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-head {
+    gap: .75rem;
+  }
+  .tabs {
+    gap: .15rem;
+  }
+  .tabs button {
+    padding: .5rem .55rem;
+  }
+  .experience-dates {
+    grid-template-columns: 1fr;
+  }
+  .company-card-heading {
+    align-items: flex-start;
+  }
+  .company-brand {
+    min-width: 0;
+  }
+  .company-brand h4 {
+    overflow-wrap: anywhere;
+  }
+  .site-footer {
+    margin-top: 3rem;
+  }
+  .footer-links {
+    width: 100%;
+  }
+  .year-message {
+    padding: .55rem .7rem;
+  }
+  .year-message strong {
+    font-size: 1.25rem;
+  }
+}

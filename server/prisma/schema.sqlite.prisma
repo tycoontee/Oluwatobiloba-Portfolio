@@ -56,6 +56,8 @@ model Company {
   name        String
   role        String?
   location    String?
+  locationType String?
+  employmentType String?
   description String?
   websiteUrl  String?
   logoUrl     String?

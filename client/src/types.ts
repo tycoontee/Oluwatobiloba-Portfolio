@@ -31,6 +31,8 @@ export interface Company {
   name: string;
   role?: string | null;
   location?: string | null;
+  locationType?: "On-site" | "Hybrid" | "Remote" | null;
+  employmentType?: "Full-time" | "Part-time" | "Self-employed" | "Freelance" | "Contract" | "Internship" | "Apprenticeship" | "Volunteer" | "Seasonal" | null;
   description?: string | null;
   websiteUrl?: string | null;
   logoUrl?: string | null;
