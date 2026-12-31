@@ -22,23 +22,26 @@ export default function Home() {
     let active = true;
     const loadPortfolio = () => {
       setError("");
-      Promise.all([
-        api.get<Skill[]>("/skills"),
-        api.get<{ name: string }[]>("/categories"),
-        api.get<Industry[]>("/industries"),
-        api.get<Company[]>("/companies"),
-      ])
-        .then(([nextSkills, nextCategories, nextIndustries, nextCompanies]) => {
-          if (!active) return;
-          setSkills(nextSkills);
-          setCategories(nextCategories.map((category) => category.name));
-          setIndustries(nextIndustries);
-          setCompanies(nextCompanies);
-          setSelected((current) => current !== null && nextSkills.some((skill) => skill.id === current) ? current : null);
-        })
-        .catch((e: Error) => {
-          if (active) setError(e.message);
-        });
+      const skillRequest = api.get<Skill[]>("/skills");
+      const categoryRequest = api.get<{ name: string }[]>("/categories");
+      const industryRequest = api.get<Industry[]>("/industries");
+      const companyRequest = api.get<Company[]>("/companies");
+      Promise.allSettled([skillRequest, categoryRequest, industryRequest, companyRequest] as const).then(([skillsResult, categoriesResult, industriesResult, companiesResult]) => {
+        if (!active) return;
+        if (skillsResult.status === "fulfilled") setSkills(skillsResult.value);
+        if (categoriesResult.status === "fulfilled") setCategories(categoriesResult.value.map((category) => category.name));
+        if (industriesResult.status === "fulfilled") setIndustries(industriesResult.value);
+        if (companiesResult.status === "fulfilled") setCompanies(companiesResult.value);
+
+        const failures = [skillsResult, categoriesResult, industriesResult, companiesResult]
+          .filter((result): result is PromiseRejectedResult => result.status === "rejected")
+          .map((result) => result.reason instanceof Error ? result.reason.message : "Request failed");
+        setError(failures[0] ?? "");
+
+        if (skillsResult.status === "fulfilled") {
+          setSelected((current) => current !== null && skillsResult.value.some((skill) => skill.id === current) ? current : null);
+        }
+      });
     };
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") loadPortfolio();
@@ -105,7 +108,7 @@ export default function Home() {
         <div className="hero-scroll" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
       </section>
 
-      {error && <p className="error page-message">{error}. Is the server running?</p>}
+      {error && <p className="error page-message">{error}</p>}
       {!skills && !error && <p className="muted page-message">Loading your skill atlas…</p>}
 
       {skills && categories && (
