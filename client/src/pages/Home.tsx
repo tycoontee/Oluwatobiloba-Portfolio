@@ -33,10 +33,14 @@ export default function Home() {
         if (industriesResult.status === "fulfilled") setIndustries(industriesResult.value);
         if (companiesResult.status === "fulfilled") setCompanies(companiesResult.value);
 
-        const failures = [skillsResult, categoriesResult, industriesResult, companiesResult]
-          .filter((result): result is PromiseRejectedResult => result.status === "rejected")
-          .map((result) => result.reason instanceof Error ? result.reason.message : "Request failed");
-        setError(failures[0] ?? "");
+        const coreFailed = skillsResult.status === "rejected" || categoriesResult.status === "rejected";
+        setError(coreFailed
+          ? (skillsResult.status === "rejected"
+            ? (skillsResult.reason instanceof Error ? skillsResult.reason.message : "Skills could not be loaded")
+            : categoriesResult.status === "rejected" && categoriesResult.reason instanceof Error
+              ? categoriesResult.reason.message
+              : "Categories could not be loaded")
+          : "");
 
         if (skillsResult.status === "fulfilled") {
           setSelected((current) => current !== null && skillsResult.value.some((skill) => skill.id === current) ? current : null);
