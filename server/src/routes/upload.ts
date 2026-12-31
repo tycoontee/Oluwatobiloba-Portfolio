@@ -28,6 +28,12 @@ const cloudinaryConfigured = Boolean(
   process.env.CLOUDINARY_API_SECRET,
 );
 
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
 function uploadToCloudinary(file: Express.Multer.File): Promise<string> {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -46,7 +52,14 @@ function uploadToCloudinary(file: Express.Multer.File): Promise<string> {
 }
 
 async function saveUploadedFile(file: Express.Multer.File) {
-  if (cloudinaryConfigured) return uploadToCloudinary(file);
+  if (cloudinaryConfigured) {
+    try {
+      return await uploadToCloudinary(file);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(message.includes("api_key") ? "Cloudinary credentials are missing or invalid. Check CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET." : message);
+    }
+  }
   const extension = allowedMedia[file.mimetype];
   const filename = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}${extension}`;
   await fs.promises.writeFile(path.join(uploadDir, filename), file.buffer);
