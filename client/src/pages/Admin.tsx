@@ -542,12 +542,21 @@ function ExperienceTab() {
   const [savingIndustry, setSavingIndustry] = useState(false);
 
   async function load() {
-    const [nextIndustries, nextCompanies] = await Promise.all([
+    const [industryResult, companyResult] = await Promise.allSettled([
       api.get<Industry[]>("/industries/admin"),
       api.get<Company[]>("/companies/admin"),
     ]);
-    setIndustries(nextIndustries);
-    setCompanies(nextCompanies);
+    if (industryResult.status === "fulfilled") setIndustries(industryResult.value);
+    if (companyResult.status === "fulfilled") setCompanies(companyResult.value);
+    if (industryResult.status === "rejected") throw industryResult.reason;
+    if (companyResult.status === "rejected") throw companyResult.reason;
+  }
+
+  async function addIndustryToList(industry: Industry) {
+    setIndustries((current) => {
+      if (current.some((item) => item.id === industry.id)) return current;
+      return [...current, industry].sort((a, b) => a.name.localeCompare(b.name));
+    });
   }
 
   useEffect(() => {
@@ -564,8 +573,13 @@ function ExperienceTab() {
     setMessage("");
     try {
       setSavingIndustry(true);
-      if (editIndustryId) await api.put(`/industries/${editIndustryId}`, { name });
-      else await api.post("/industries", { name });
+      if (editIndustryId) {
+        await api.put(`/industries/${editIndustryId}`, { name });
+        setIndustries((current) => current.map((industry) => industry.id === editIndustryId ? { ...industry, name } : industry));
+      } else {
+        const created = await api.post<Industry>("/industries", { name });
+        addIndustryToList(created);
+      }
       setIndustryName("");
       setEditIndustryId(null);
       setMessage(editIndustryId ? "Industry updated" : "Industry added");
