@@ -395,6 +395,59 @@ nav a.nav-contact:hover { border-color: var(--leaf); color: var(--leaf); }
 .project-media-preview { display: grid; gap: .35rem; padding: .55rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .project-media-preview img,
 .project-media-preview video { width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; object-fit: cover; background: #111318; }
+.project-carousel {
+  position: relative;
+  min-width: 0;
+}
+.project-carousel-controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  text-align: center;
+}
+.project-carousel-controls p { justify-self: center; font-size: .82rem; }
+.project-carousel-arrow {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 1.8rem/1 var(--font-body);
+  cursor: pointer;
+}
+.project-carousel-arrow:hover { border-color: var(--leaf); color: var(--leaf); }
+.project-carousel-arrow:disabled { opacity: .35; cursor: default; }
+.project-carousel-item {
+  display: none;
+  animation: project-enter .28s ease both;
+}
+.project-carousel-item.active { display: grid; }
+.project-carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: 1.5rem;
+}
+.project-carousel-dots button {
+  width: .55rem;
+  height: .55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+}
+.project-carousel-dots button.active { width: 1.35rem; border-radius: 999px; background: var(--leaf); }
+@keyframes project-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .project-placeholder { display: grid; min-height: 260px; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 75% 25%, rgba(255,255,255,.55), transparent 28%), linear-gradient(135deg, #d6d0ff, #8b7bed 60%, #5548a5); }
 .project-placeholder span { color: rgba(255,255,255,.85); font: 700 clamp(5rem, 12vw, 9rem)/1 var(--font-display); letter-spacing: -.1em; }
 .project-index { position: absolute; top: .75rem; left: .75rem; display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; background: rgba(32,34,54,.36); color: #fff; font-size: .7rem; backdrop-filter: blur(8px); }

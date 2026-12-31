@@ -9,10 +9,16 @@ export default function Projects() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [error, setError] = useState("");
   const [viewer, setViewer] = useState<MediaViewer | null>(null);
+  const [activeProject, setActiveProject] = useState(0);
 
   useEffect(() => {
     api.get<Project[]>("/projects").then(setProjects).catch((e: Error) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    if (!projects?.length) return;
+    setActiveProject((current) => Math.min(current, projects.length - 1));
+  }, [projects]);
 
   useEffect(() => {
     if (!viewer) return;
@@ -40,9 +46,35 @@ export default function Projects() {
       {!projects && !error && <p className="muted page-message">Loading projects…</p>}
       {projects?.length === 0 && <p className="empty">No projects yet. Add one from the admin page.</p>}
 
-      <div className="projects">
-        {projects?.map((p) => (
-          <article key={p.id} className="project">
+      {projects && projects.length > 0 && (
+        <section className="project-carousel" aria-label="Project carousel">
+          <div className="project-carousel-controls">
+            <button
+              type="button"
+              className="project-carousel-arrow"
+              aria-label="Previous project"
+              disabled={projects.length < 2}
+              onClick={() => setActiveProject((current) => (current - 1 + projects.length) % projects.length)}
+            >
+              ‹
+            </button>
+            <p aria-live="polite">Project {activeProject + 1} of {projects.length}</p>
+            <button
+              type="button"
+              className="project-carousel-arrow"
+              aria-label="Next project"
+              disabled={projects.length < 2}
+              onClick={() => setActiveProject((current) => (current + 1) % projects.length)}
+            >
+              ›
+            </button>
+          </div>
+          {projects.map((p, projectIndex) => (
+          <article
+            key={p.id}
+            className={`project project-carousel-item${projectIndex === activeProject ? " active" : ""}`}
+            aria-hidden={projectIndex !== activeProject}
+          >
             <div className="project-visual">
               {p.media && p.media.length > 0 ? (
                 <div className="project-gallery">
@@ -109,8 +141,21 @@ export default function Projects() {
               </details>
             </div>
           </article>
-        ))}
-      </div>
+          ))}
+          <div className="project-carousel-dots" aria-label="Choose a project">
+            {projects.map((p, index) => (
+              <button
+                type="button"
+                key={p.id}
+                className={index === activeProject ? "active" : ""}
+                aria-label={`Show project ${index + 1}: ${p.title}`}
+                aria-current={index === activeProject ? "true" : undefined}
+                onClick={() => setActiveProject(index)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {viewer && (
         <div className="media-lightbox" role="dialog" aria-modal="true" aria-label={`${viewer.projectTitle} media viewer`} onClick={() => setViewer(null)}>
