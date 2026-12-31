@@ -16,5 +16,5 @@ export const config = {
   email: "oluwatobilobavictorayobami@gmail.com",
   whatsapp: "https://wa.me/2348146815549",
   github: "https://github.com/tycoontee",
-  linkedin: "https://www.linkedin.com/in/𝗢𝗹𝘂𝘄𝗮𝘁𝗼𝗯𝗶𝗹𝗼𝗯𝗮-𝗩𝗶𝗰𝘁𝗼𝗿-𝗔𝘆𝗼𝗯𝗮𝗺𝗶-a96433109",
+  linkedin: "www.linkedin.com/in/oluwatobiloba-victor-ayobami-a96433109",
 };
