@@ -1385,6 +1385,25 @@ input, textarea, select, button { max-width: 100%; }
 .project-gallery, .project-media-previews { min-width: 0; }
 .project-gallery video, .project-gallery img { min-width: 0; }
 
+/* Keep primary navigation available while scrolling. */
+body { padding-top: 4.25rem; }
+.site-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
+}
+@media (max-width: 800px) {
+  body { padding-top: 6.25rem; }
+  .site-header {
+    position: fixed;
+  }
+}
+@media (max-width: 520px) {
+  body { padding-top: 7.25rem; }
+}
+
 @media (max-width: 800px) {
   .site-header {
     position: sticky;
