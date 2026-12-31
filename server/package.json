@@ -6,6 +6,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "start:render": "npm run db:generate:render && npm run db:push:render && tsx src/index.ts",
+    "db:verify:render": "node -e \"if (!process.env.DATABASE_URL) { throw new Error('DATABASE_URL is required'); } console.log('DATABASE_URL is configured')\"",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate --schema prisma/schema.sqlite.prisma",
     "db:generate:render": "prisma generate --schema prisma/schema.prisma",

@@ -9,7 +9,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev --no-audit --no-fund --prefix server && npm ci --include=dev --no-audit --no-fund --prefix client && npm --prefix server run db:generate:render && npm --prefix client run build
-    startCommand: npm --prefix server run start:render
+    startCommand: npm --prefix server run db:verify:render && npm --prefix server run start:render
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL

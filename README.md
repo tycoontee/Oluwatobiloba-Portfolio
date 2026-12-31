@@ -124,7 +124,7 @@ Use this setup if you are not using the Blueprint.
 
    **Start command**
    ```bash
-   npm --prefix server run start:render
+   npm --prefix server run db:verify:render && npm --prefix server run start:render
    ```
 
    Set the health check path to `/api/health`.
