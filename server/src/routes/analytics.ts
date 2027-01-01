@@ -31,16 +31,4 @@ router.get("/admin", requireAdmin, async (_req, res) => {
   res.json({ visitors, todayVisitors, pendingReviews });
 });
 
-router.get("/visits", requireAdmin, async (_req, res) => {
-  const visits = await prisma.pageVisit.findMany({
-    orderBy: { visitedAt: "desc" },
-    take: 100,
-    select: { sessionKey: true, visitedAt: true },
-  });
-  res.json(visits.map(({ sessionKey, visitedAt }) => ({
-    id: sessionKey.slice(0, 8),
-    visitedAt,
-  })));
-});
-
 export default router;

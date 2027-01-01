@@ -520,9 +520,6 @@ select {
 .admin-stats > div { display: grid; gap: .15rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .admin-stats strong { color: var(--leaf); font: 700 1.6rem/1 var(--font-display); }
 .admin-stats span { color: var(--muted); font-size: .78rem; }
-.admin-recent-visitors { margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.admin-recent-visitors h2 { margin-bottom: .35rem; }
-.admin-recent-visitors > p { margin-bottom: .75rem; }
 .tabs button { display: inline-flex; align-items: center; gap: .45rem; }
 .review-notification-badge { display: grid; min-width: 1.35rem; height: 1.35rem; place-items: center; padding: 0 .35rem; border-radius: 999px; background: #d94f4f; color: #fff; font-size: .68rem; font-weight: 700; }
 @media (max-width: 520px) {
