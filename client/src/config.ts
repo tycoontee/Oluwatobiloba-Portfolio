@@ -6,13 +6,10 @@ export const config = {
   headline: "My name is VICTOR.",
   roles: [
     "an IT Support Specialist",
-    "an AI Automation Specialist",
-    "an HR Tech Specialist",
-    "a Developer",
-    "a Customer Experience Specialist",
+    "a Customer Support Specialist",
   ],
   intro:
-    "Organizations run better when their people are supported and their tools actually work. That's the space I work in.I handle day-to-day HR operations, including recruitment, onboarding, employee services, and HR systems, and I troubleshoot technical issues so users can get the most from the tools they rely on. Alongside that, I work with CRM platforms, workflow improvement, AI automation, and full-stack development. What I enjoy most is finding practical ways to simplify processes, improve the experience for employees and customers, and keep teams connected and productive.",
+    "I am a highly skilled IT Support Specialist with expertise in providing technical assistance and resolving complex issues. With a strong background in troubleshooting hardware and software problems, I excel in delivering efficient solutions to ensure optimal system performance. My experience includes managing IT infrastructure, implementing security protocols, and providing exceptional customer support. I am passionate about leveraging technology to enhance user experiences and drive business success.",
   email: "oluwatobilobavictorayobami@gmail.com",
   whatsapp: "https://wa.me/2348146815549",
   github: "https://github.com/tycoontee",
