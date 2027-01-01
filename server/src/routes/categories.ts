@@ -53,8 +53,21 @@ router.put("/:id", requireAdmin, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: firstError(parsed.error) });
 
   try {
-    const category = await prisma.category.update({ where: { id }, data: parsed.data });
-    res.json({ ...category, skillCount: 0 });
+    const category = await prisma.category.findUnique({ where: { id } });
+    if (!category) return res.status(404).json({ error: "Category not found" });
+    const updated = await prisma.$transaction(async (tx) => {
+      const nameChanged = category.name !== parsed.data.name;
+      if (nameChanged) {
+        const existing = await tx.category.findUnique({ where: { name: parsed.data.name } });
+        if (existing) throw Object.assign(new Error("That category already exists"), { code: "P2002" });
+      }
+      await tx.skill.updateMany({
+        where: { category: category.name },
+        data: { category: parsed.data.name },
+      });
+      return tx.category.update({ where: { id }, data: parsed.data });
+    });
+    res.json({ ...updated, skillCount: await prisma.skill.count({ where: { category: updated.name } }) });
   } catch (error) {
     if (isNotFound(error)) return res.status(404).json({ error: "Category not found" });
     if ((error as { code?: string }).code === "P2002") return res.status(409).json({ error: "That category already exists" });

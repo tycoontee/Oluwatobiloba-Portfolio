@@ -458,7 +458,7 @@ function CategoriesTab() {
     const skillImpact = category.skillCount > 0
       ? ` This will also delete ${category.skillCount} ${category.skillCount === 1 ? "skill" : "skills"}, their skill reviews and milestones, and those skill links from projects.`
       : "";
-    if (!confirm(`Remove the ${category.name} category?${skillImpact} This cannot be undone.`)) return;
+    if (!confirm(`Delete the ${category.name} category?${skillImpact} This cannot be undone.`)) return;
     setMessage("");
     try {
       const { deletedSkills } = await api.del<{ deletedSkills: number }>(`/categories/${category.id}`);
@@ -484,7 +484,7 @@ function CategoriesTab() {
     <div className="admin-grid category-admin">
       <form onSubmit={add} className="stack">
         <h2>Manage categories</h2>
-        <p className="muted">Create categories for your skills and tools. Hiding a category also hides its skills from the public portfolio. Removing it deletes its skills, their reviews and milestones, and skill links from projects.</p>
+        <p className="muted">Create categories for your skills and tools. Hide a category to temporarily remove it and all its skills from the public portfolio without deleting anything. Delete category only when you intentionally want to delete the category and every skill inside it.</p>
         <label>
           New category
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required placeholder="e.g. Cloud & DevOps" />
@@ -526,7 +526,7 @@ function CategoriesTab() {
                     {category.isVisible ? "Hide" : "Show"}
                   </button>
                   <button className="link-btn danger" onClick={() => remove(category)}>
-                    Remove
+                    Delete category
                   </button>
                 </div>
               </li>
