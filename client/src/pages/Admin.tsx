@@ -72,14 +72,19 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [pendingReviews, setPendingReviews] = useState(0);
   const [visitors, setVisitors] = useState(0);
   const [todayVisitors, setTodayVisitors] = useState(0);
+  const [recentVisits, setRecentVisits] = useState<{ id: string; visitedAt: string }[]>([]);
 
   useEffect(() => {
     const loadStats = () => {
-      api.get<{ pendingReviews: number; visitors: number; todayVisitors: number }>("/analytics/admin")
-        .then((stats) => {
+      Promise.all([
+        api.get<{ pendingReviews: number; visitors: number; todayVisitors: number }>("/analytics/admin"),
+        api.get<{ id: string; visitedAt: string }[]>("/analytics/visits"),
+      ])
+        .then(([stats, visits]) => {
           setPendingReviews(stats.pendingReviews);
           setVisitors(stats.visitors);
           setTodayVisitors(stats.todayVisitors);
+          setRecentVisits(visits);
         })
         .catch(() => undefined);
     };
@@ -101,6 +106,22 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         <div><strong>{todayVisitors}</strong><span>Visitors today</span></div>
         <div><strong>{pendingReviews}</strong><span>Pending reviews</span></div>
       </div>
+      <section className="admin-recent-visitors">
+        <h2>Recent anonymous visits</h2>
+        <p className="muted">Browser sessions are shown without names, locations or IP addresses.</p>
+        {recentVisits.length === 0 ? (
+          <p className="muted">No visits recorded yet.</p>
+        ) : (
+          <ul className="admin-list">
+            {recentVisits.map((visit) => (
+              <li key={visit.id}>
+                <strong>Session {visit.id}…</strong>
+                <span className="muted">{formatDate(visit.visitedAt, true)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <div className="tabs" role="tablist">
         {(["skills", "projects", "reviews", "categories", "experience", "cv"] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
