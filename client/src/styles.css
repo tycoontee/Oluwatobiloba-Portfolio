@@ -516,6 +516,15 @@ select {
 .category-note { margin-top: .2rem; font-size: .82rem; }
 .category-inline-edit { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
 .category-inline-edit input { min-width: 180px; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+.admin-stats > div { display: grid; gap: .15rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.admin-stats strong { color: var(--leaf); font: 700 1.6rem/1 var(--font-display); }
+.admin-stats span { color: var(--muted); font-size: .78rem; }
+.tabs button { display: inline-flex; align-items: center; gap: .45rem; }
+.review-notification-badge { display: grid; min-width: 1.35rem; height: 1.35rem; place-items: center; padding: 0 .35rem; border-radius: 999px; background: #d94f4f; color: #fff; font-size: .68rem; font-weight: 700; }
+@media (max-width: 520px) {
+  .admin-stats { grid-template-columns: 1fr; }
+}
 .category-list button:disabled { opacity: .45; cursor: not-allowed; }
 .visibility-status { display: inline-block; margin-left: .5rem; padding: .08rem .5rem; border-radius: 999px; background: #e7f4ec; color: #28714e; font-size: .72rem; font-weight: 600; }
 .visibility-status.is-hidden { background: #f0eef2; color: var(--muted); }

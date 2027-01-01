@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import Projects from "./pages/Projects";
 import Admin from "./pages/Admin";
+import { api } from "./api";
 
 const themes = [
   { id: "light", label: "Light", icon: "☀" },
@@ -62,6 +63,15 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [themesOpen, setThemesOpen] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let sessionKey = sessionStorage.getItem("portfolio_visit_session");
+    if (!sessionKey) {
+      sessionKey = crypto.randomUUID();
+      sessionStorage.setItem("portfolio_visit_session", sessionKey);
+    }
+    void api.post("/analytics/visit", { sessionKey }).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

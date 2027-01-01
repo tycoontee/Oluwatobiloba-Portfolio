@@ -117,3 +117,11 @@ model Review {
   skill     Skill?   @relation(fields: [skillId], references: [id], onDelete: Cascade)
   project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
+
+model PageVisit {
+  id        Int      @id @default(autoincrement())
+  sessionKey String  @unique
+  visitedAt DateTime @default(now())
+
+  @@index([visitedAt])
+}

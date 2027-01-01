@@ -13,6 +13,7 @@ import companyRoutes from "./routes/companies";
 import resumeRoutes from "./routes/resume";
 import projectRoutes from "./routes/projects";
 import reviewRoutes from "./routes/reviews";
+import analyticsRoutes from "./routes/analytics";
 import uploadRoutes, { uploadDir } from "./routes/upload";
 
 for (const key of ["JWT_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD"]) {
@@ -54,6 +55,7 @@ app.use("/api/companies", companyRoutes);
 app.use("/api/resume", resumeRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/analytics", analyticsRoutes);
 app.use("/api/upload", uploadRoutes);
 
 const clientDist = path.resolve("../client/dist");

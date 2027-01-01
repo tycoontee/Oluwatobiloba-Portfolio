@@ -69,6 +69,25 @@ type Tab = "skills" | "projects" | "reviews" | "categories" | "experience" | "cv
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("skills");
+  const [pendingReviews, setPendingReviews] = useState(0);
+  const [visitors, setVisitors] = useState(0);
+  const [todayVisitors, setTodayVisitors] = useState(0);
+
+  useEffect(() => {
+    const loadStats = () => {
+      api.get<{ pendingReviews: number; visitors: number; todayVisitors: number }>("/analytics/admin")
+        .then((stats) => {
+          setPendingReviews(stats.pendingReviews);
+          setVisitors(stats.visitors);
+          setTodayVisitors(stats.todayVisitors);
+        })
+        .catch(() => undefined);
+    };
+    loadStats();
+    const interval = window.setInterval(loadStats, 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   return (
     <div className="page">
       <div className="admin-head">
@@ -77,10 +96,16 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           Sign out
         </button>
       </div>
+      <div className="admin-stats" aria-label="Portfolio activity">
+        <div><strong>{visitors}</strong><span>Total visitors</span></div>
+        <div><strong>{todayVisitors}</strong><span>Visitors today</span></div>
+        <div><strong>{pendingReviews}</strong><span>Pending reviews</span></div>
+      </div>
       <div className="tabs" role="tablist">
         {(["skills", "projects", "reviews", "categories", "experience", "cv"] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-            {t === "skills" ? "Skills and tools" : t === "projects" ? "Projects" : t === "reviews" ? "Reviews" : t === "categories" ? "Categories" : t === "experience" ? "Company tree" : "CV"}
+            <span>{t === "skills" ? "Skills and tools" : t === "projects" ? "Projects" : t === "reviews" ? "Reviews" : t === "categories" ? "Categories" : t === "experience" ? "Company tree" : "CV"}</span>
+            {t === "reviews" && pendingReviews > 0 && <span className="review-notification-badge">{pendingReviews}</span>}
           </button>
         ))}
       </div>
