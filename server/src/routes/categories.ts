@@ -46,6 +46,22 @@ router.post("/", requireAdmin, async (req, res) => {
   }
 });
 
+router.put("/:id", requireAdmin, async (req, res) => {
+  const id = toId(req.params.id);
+  const parsed = categorySchema.safeParse(req.body);
+  if (!id) return res.status(400).json({ error: "Invalid id" });
+  if (!parsed.success) return res.status(400).json({ error: firstError(parsed.error) });
+
+  try {
+    const category = await prisma.category.update({ where: { id }, data: parsed.data });
+    res.json({ ...category, skillCount: 0 });
+  } catch (error) {
+    if (isNotFound(error)) return res.status(404).json({ error: "Category not found" });
+    if ((error as { code?: string }).code === "P2002") return res.status(409).json({ error: "That category already exists" });
+    throw error;
+  }
+});
+
 router.patch("/:id/visibility", requireAdmin, async (req, res) => {
   const id = toId(req.params.id);
   const parsed = visibilitySchema.safeParse(req.body);

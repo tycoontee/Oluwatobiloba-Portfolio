@@ -514,6 +514,8 @@ select {
 .category-admin > section > h2 { margin-bottom: 1rem; }
 .category-list { margin-top: .75rem; }
 .category-note { margin-top: .2rem; font-size: .82rem; }
+.category-inline-edit { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.category-inline-edit input { min-width: 180px; }
 .category-list button:disabled { opacity: .45; cursor: not-allowed; }
 .visibility-status { display: inline-block; margin-left: .5rem; padding: .08rem .5rem; border-radius: 999px; background: #e7f4ec; color: #28714e; font-size: .72rem; font-weight: 600; }
 .visibility-status.is-hidden { background: #f0eef2; color: var(--muted); }

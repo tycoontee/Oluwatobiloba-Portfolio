@@ -409,6 +409,8 @@ function CategoriesTab() {
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [editCategoryId, setEditCategoryId] = useState<number | null>(null);
+  const [editCategoryName, setEditCategoryName] = useState("");
 
   const load = () => api.get<Category[]>("/categories/admin").then(setCategories);
   useEffect(() => {
@@ -426,6 +428,30 @@ function CategoriesTab() {
     } catch (err) {
       setMessage((err as Error).message);
     }
+  }
+
+  async function saveEdit(category: Category) {
+    const trimmedName = editCategoryName.trim();
+    if (!trimmedName) {
+      setMessage("Enter a category name");
+      return;
+    }
+    setMessage("");
+    try {
+      await api.put(`/categories/${category.id}`, { name: trimmedName });
+      setEditCategoryId(null);
+      setEditCategoryName("");
+      setMessage("Category updated");
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
+  }
+
+  function beginEdit(category: Category) {
+    setEditCategoryId(category.id);
+    setEditCategoryName(category.name);
+    setMessage("");
   }
 
   async function remove(category: Category) {
@@ -476,13 +502,26 @@ function CategoriesTab() {
             {categories.map((category) => (
               <li key={category.id}>
                 <div>
-                  <strong>{category.name}</strong>
-                  <span className="muted"> · {category.skillCount} {category.skillCount === 1 ? "skill" : "skills"}</span>
-                  <span className={`visibility-status${category.isVisible ? "" : " is-hidden"}`}>{category.isVisible ? "Visible" : "Hidden"}</span>
-                  {!category.isVisible && <p className="muted category-note">This category and its skills are hidden from the public portfolio.</p>}
-                  {category.skillCount > 0 && <p className="muted category-note">Removing this category deletes these skills and their skill-specific data.</p>}
+                  {editCategoryId === category.id ? (
+                    <div className="category-inline-edit">
+                      <input value={editCategoryName} onChange={(e) => setEditCategoryName(e.target.value)} maxLength={40} aria-label={`Edit ${category.name}`} />
+                      <button type="button" className="btn small" onClick={() => void saveEdit(category)}>Save</button>
+                      <button type="button" className="link-btn" onClick={() => { setEditCategoryId(null); setEditCategoryName(""); }}>Cancel</button>
+                    </div>
+                  ) : (
+                    <>
+                      <strong>{category.name}</strong>
+                      <span className="muted"> · {category.skillCount} {category.skillCount === 1 ? "skill" : "skills"}</span>
+                      <span className={`visibility-status${category.isVisible ? "" : " is-hidden"}`}>{category.isVisible ? "Visible" : "Hidden"}</span>
+                      {!category.isVisible && <p className="muted category-note">This category and its skills are hidden from the public portfolio.</p>}
+                      {category.skillCount > 0 && <p className="muted category-note">Removing this category deletes these skills and their skill-specific data.</p>}
+                    </>
+                  )}
                 </div>
                 <div className="row">
+                  {editCategoryId !== category.id && (
+                    <button className="link-btn" onClick={() => beginEdit(category)}>Edit</button>
+                  )}
                   <button className="link-btn" onClick={() => toggleVisibility(category)}>
                     {category.isVisible ? "Hide" : "Show"}
                   </button>
