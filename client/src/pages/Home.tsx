@@ -82,7 +82,7 @@ export default function Home() {
     <div className="page">
       <section className="home-hero">
         <div className="home-hero-copy">
-          <p className="eyebrow"><span className="eyebrow-dot" /> HR TECH · IT SUPPORT · CRM</p>
+          <p className="eyebrow"><span className="eyebrow-dot" /> IT SUPPORT · CUSTOMER SUPPORT · CRM</p>
           <h1>{config.headline}</h1>
           <p className="hero-roles">
             I am
