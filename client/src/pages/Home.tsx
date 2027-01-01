@@ -16,7 +16,16 @@ export default function Home() {
   const [companies, setCompanies] = useState<Company[] | null>(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
+  const [activeRole, setActiveRole] = useState(0);
   const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (config.roles.length < 2) return;
+    const interval = window.setInterval(() => {
+      setActiveRole((current) => (current + 1) % config.roles.length);
+    }, 2600);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -78,7 +87,9 @@ export default function Home() {
           <p className="hero-roles">
             I am
             <span className="hero-role-cycle" aria-hidden="true">
-              {config.roles.map((role) => <span className="hero-role" key={role}>{role}</span>)}
+              {config.roles.map((role, index) => (
+                <span className={`hero-role${index === activeRole ? " active" : ""}`} key={role}>{role}</span>
+              ))}
             </span>
             <span className="sr-only">{config.roles.join(", ")}.</span>
           </p>

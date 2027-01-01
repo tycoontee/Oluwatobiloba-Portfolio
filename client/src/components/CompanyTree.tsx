@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { config } from "../config";
 import type { Company, Industry } from "../types";
 
@@ -18,6 +19,12 @@ function dateRange(company: Company) {
 }
 
 export default function CompanyTree({ industries, companies }: Props) {
+  const [expandedCompanies, setExpandedCompanies] = useState<Record<number, boolean>>({});
+
+  const toggleDescription = (companyId: number) => {
+    setExpandedCompanies((current) => ({ ...current, [companyId]: !current[companyId] }));
+  };
+
   return (
     <div className="company-tree">
       <div className="company-tree-root">
@@ -62,7 +69,18 @@ export default function CompanyTree({ industries, companies }: Props) {
                             </p>
                           )}
                           <p className="company-period">{dateRange(company)}</p>
-                          {company.description && <p className="company-description">{company.description}</p>}
+                          {company.description && (
+                            <div className="company-description-wrap">
+                              <p className={`company-description${expandedCompanies[company.id] ? " expanded" : ""}`}>
+                                {company.description}
+                              </p>
+                              {company.description.length > 180 && (
+                                <button type="button" className="link-btn company-description-toggle" onClick={() => toggleDescription(company.id)}>
+                                  {expandedCompanies[company.id] ? "Show less" : "Read more"}
+                                </button>
+                              )}
+                            </div>
+                          )}
                           {company.websiteUrl && (
                             <a className="company-link" href={company.websiteUrl} target="_blank" rel="noreferrer">
                               Company website <span aria-hidden="true">↗</span>
